@@ -241,13 +241,13 @@ const HEADLINES = {
 
 const FIELDS = ["x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7"];
 
-function toVec(values) {
-  if (![2, 4, 8].includes(values.length)) throw new Error(`expected 2, 4 or 8 values, got ${values.length}`);
+function toVec(values, length) {
+  if (!Array.isArray(values) || values.length !== length) throw new Error(`expected ${length} coefficients`);
   const out = { $: `V${values.length}` };
-  values.forEach((v, i) => {
+  for (const [i, v] of values.entries()) {
     if (!Number.isSafeInteger(v) || v < 0) throw new Error(`not a natural number: ${v}`);
-    out[FIELDS[i]] = v;
-  });
+    out[FIELDS[i]] = v % P;
+  }
   return out;
 }
 
@@ -260,13 +260,13 @@ function wrapModule(lib) {
   };
   return {
     exports: Object.keys(lib),
-    dft8: (x) => fromVec(call("dft8", toVec(x))),
-    ntt8: (x) => fromVec(call("ntt8", toVec(x))),
-    intt8: (x) => fromVec(call("intt8", toVec(x))),
-    dft8w: (w, x) => fromVec(call("dft8w", w, toVec(x))),
-    ntt8w: (w, x) => fromVec(call("ntt8w", w, toVec(x))),
-    ntt4w: (w, x) => fromVec(call("ntt4w", w, toVec(x))),
-    ntt2: (x) => fromVec(call("ntt2", toVec(x))),
+    dft8: (x) => fromVec(call("dft8", toVec(x, 8))),
+    ntt8: (x) => fromVec(call("ntt8", toVec(x, 8))),
+    intt8: (x) => fromVec(call("intt8", toVec(x, 8))),
+    dft8w: (w, x) => fromVec(call("dft8w", w, toVec(x, 8))),
+    ntt8w: (w, x) => fromVec(call("ntt8w", w, toVec(x, 8))),
+    ntt4w: (w, x) => fromVec(call("ntt4w", w, toVec(x, 4))),
+    ntt2: (x) => fromVec(call("ntt2", toVec(x, 2))),
     pow: (y, n) => call("F.pow", y, n),
     mul: (a, b) => call("F.mul", a, b),
   };
@@ -322,15 +322,15 @@ function checkProofs() {
 function checkControls() {
   step("2. Controls: false or open claims must be rejected");
   const controls = [];
-  const expectRejected = (id, description, run) => {
+  const expectRejected = (id, diagnostic, description, run) => {
     const r = run();
-    const rejected = r.status !== 0 && r.status !== null && !r.error;
+    const rejected = r.status !== 0 && r.status !== null && !r.error && r.output.includes(diagnostic);
     controls.push({ id, description, expected: "rejected", result: rejected ? "rejected" : "accepted" });
     if (rejected) pass(`${id}: rejected`);
     else fail(`control ${id} was not rejected (exit ${r.status})`);
   };
 
-  expectRejected("open-claims", "LAWS.bend checked alone, with no proofs: every law is an open claim.", () => bend(["LAWS.bend", "--check-only"]));
+  expectRejected("open-claims", "7 TODOs found", "LAWS.bend checked alone, with no proofs: every law is an open claim.", () => bend(["LAWS.bend", "--check-only"]));
 
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "bend2-ntt-controls-"));
   const variant = (name, edit) => {
@@ -343,13 +343,14 @@ function checkControls() {
   };
   const mustChange = (before, after, what) => { if (before === after) throw new Error(`control setup: ${what} not found in the sources`); return after; };
   try {
-    expectRejected("false-root", "The size-8 theorem instantiated at w = 4, with the hypothesis 4^4 = 16 claimed to hold by computation.", () => variant("false-root", (t) => {
+    if (variant("unchanged", () => {}).status !== 0) fail("unchanged proof copy failed control setup");
+    expectRejected("false-root", "Location: control_false_root", "The size-8 theorem instantiated at w = 4, with the hypothesis 4^4 = 16 claimed to hold by computation.", () => variant("false-root", (t) => {
       t["PROOF.bend"] += "\nlaw control_false_root:\n  for +v: N.V8\n  {N.dft8w(4n, v) == N.ntt8w(4n, v) : N.V8}\n\ndef control_false_root(v):\n  Laws.dft8w_eq_ntt8w(4n, {==}, v)\n";
     }));
-    expectRejected("mutated-butterfly", "The code with two twiddle products swapped in bfly8; the proofs are unchanged.", () => variant("mutated-butterfly", (t) => {
+    expectRejected("mutated-butterfly", "Location: Laws.dft8w_eq_ntt8w", "The code with two twiddle products swapped in bfly8; the proofs are unchanged.", () => variant("mutated-butterfly", (t) => {
       t[CODE] = mustChange(t[CODE], t[CODE].replace("F.add(e2, t2), F.add(e3, t3),", "F.add(e2, t3), F.add(e3, t2),"), "the bfly8 output row");
     }));
-    expectRejected("false-disequality", "The valid root claimed to fail the hypothesis: 2^4 != 16, with the proof used for w = 4.", () => variant("false-disequality", (t) => {
+    expectRejected("false-disequality", "Location: control_false_disequality", "The valid root claimed to fail the hypothesis: 2^4 != 16, with the proof used for w = 4.", () => variant("false-disequality", (t) => {
       t["PROOF.bend"] += "\nlaw control_false_disequality:\n  {N.F.pow(2n, 4n) != 16n : Nat}\n\ndef control_false_disequality():\n  e => (\n    %e : IsOne(_)\n    Unit{})\n";
     }));
   } finally {
@@ -384,14 +385,10 @@ async function compileModule(version) {
     if (CHECK_ONLY_MODE) {
       if (committed !== text) fail(`${DIST} is stale: it differs from a fresh compilation`);
       else pass(`${DIST} matches a fresh compilation`);
-    } else {
-      fs.mkdirSync(path.dirname(at(DIST)), { recursive: true });
-      if (committed !== text) fs.writeFileSync(at(DIST), text);
-      pass(`${DIST} written (${text.length} bytes)`);
     }
     // Import the fresh compilation, so the tests always run what bend just produced.
     const lib = (await import(pathToFileURL(fresh).href)).default;
-    return { lib: wrapModule(lib), hash: sha256(text), bytes: Buffer.byteLength(text) };
+    return { text, lib: wrapModule(lib), hash: sha256(text), bytes: Buffer.byteLength(text) };
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }
@@ -455,7 +452,9 @@ function testModule(lib) {
   if (rootPassed === rootChecks) pass(`every_valid_root: ${rootChecks} vectors over w in {${validRoots}}`);
 
   // the boundary: values the compiled code must never see are refused here
-  const refused = [[1.5, 0, 0, 0, 0, 0, 0, 0], [-1, 0, 0, 0, 0, 0, 0, 0], [1, 2, 3]].every((bad) => { try { lib.ntt8(bad); return false; } catch { return true; } });
+  const refused = [[1.5, 0, 0, 0, 0, 0, 0, 0], [-1, 0, 0, 0, 0, 0, 0, 0], [1, 2, 3], [1, 2, 3, 4], Array(8)].every((bad) => { try { lib.ntt8(bad); return false; } catch { return true; } });
+  const large = Array(8).fill(Number.MAX_SAFE_INTEGER);
+  if (!sameVector(lib.ntt8(large), lib.ntt8(large.map(v => v % P)))) fail("large coefficient reduction failed");
   if (refused) pass("the wrapper refuses non-natural input");
   else fail("the wrapper let a non-natural input through");
 
@@ -591,9 +590,9 @@ function algorithmTable(ic) {
       name: "Variant 1: direct DFT",
       idea: "X_k = sum_j x_j w^(jk), each output computed on its own.",
       complexity: "O(N^2)",
-      field_multiplications: { formula: "N^2", n8: N * N },
+      field_multiplications: { basis: "textbook count", formula: "N^2", n8: N * N },
       field_additions: { formula: "N * (N - 1)", n8: N * (N - 1) },
-      bend: { def: "dft8", status: "specification; compiled to JavaScript", proved: "it is the left-hand side of LAWS/dft8_eq_ntt8" },
+      bend: { def: "dft8", measured_field_multiplications: 316, status: "specification; compiled to JavaScript", proved: "it is the left-hand side of LAWS/dft8_eq_ntt8" },
       ic_reference: measured("variant1-direct"),
     },
     {
@@ -601,9 +600,9 @@ function algorithmTable(ic) {
       name: "Variant 2: radix-2 Cooley-Tukey",
       idea: "Split by index parity, transform both halves with w^2, combine with butterflies E +- w^k O.",
       complexity: "O(N log N)",
-      field_multiplications: { formula: "(N/2) * log2(N)", n8: (N / 2) * log2N },
+      field_multiplications: { basis: "textbook count", formula: "(N/2) * log2(N)", n8: (N / 2) * log2N },
       field_additions: { formula: "N * log2(N)", n8: N * log2N },
-      bend: { def: "ntt8", status: "compiled to JavaScript", proved: "equal to Variant 1 on every input: LAWS/dft8_eq_ntt8" },
+      bend: { def: "ntt8", measured_field_multiplications: 30, status: "compiled to JavaScript", proved: "equal to Variant 1 on every input: LAWS/dft8_eq_ntt8" },
       ic_reference: measured("variant2-cooley-tukey"),
     },
     {
@@ -611,7 +610,7 @@ function algorithmTable(ic) {
       name: "Variant 3: superposition FFT (after Taelin)",
       idea: "p(x) = even(x^2) + x * odd(x^2), evaluated once on a superposition of all N roots; the squares carry one label fewer per level, so each level does N multiplications.",
       complexity: "O(N log N)",
-      field_multiplications: { formula: "N * log2(N)", n8: N * log2N },
+      field_multiplications: { basis: "textbook count", formula: "N * log2(N)", n8: N * log2N },
       field_additions: { formula: "N * log2(N)", n8: N * log2N },
       bend: { def: null, status: "not expressible: Bend 2 has no user-level superpositions and does not run on HVM4", proved: "not proved in Bend; verified against the oracle on the reference reducer" },
       ic_reference: measured("variant3-superposition"),
@@ -646,7 +645,7 @@ async function main() {
   const icText = serializeReport(ic.report);
   if (CHECK_ONLY_MODE) {
     if (!fs.existsSync(at(IC_REPORT_FILE)) || read(IC_REPORT_FILE) !== icText) fail(`${IC_REPORT_FILE} is stale`);
-  } else fs.writeFileSync(at(IC_REPORT_FILE), icText);
+  }
   if (!ic.failures.length) pass(`${ic.report.variants.length} IC programs equal the oracle on ${ic.report.verification.vectors_checked} vectors`);
 
   step(`7. Manifest: ${MANIFEST}`);
@@ -751,7 +750,7 @@ async function main() {
       calling_convention: {
         nat: "a JavaScript number (a non-negative integer)",
         vector: '{ "$": "V8", "x0": n, ..., "x7": n }',
-        caveat: "bend validates Nat arguments passed directly but not Nats inside a constructor. A non-integer field makes the compiled code loop forever, so callers must validate vectors before the call.",
+        caveat: "bend validates Nat arguments passed directly but not Nats inside a constructor. A non-integer field makes the compiled code loop forever, so callers must check exact vector length and reduce each safe natural coefficient modulo 17 before the call.",
         threads: "single-threaded: the JavaScript target runs parallel calls sequentially",
       },
     },
@@ -794,6 +793,9 @@ async function main() {
     if (JSON.stringify(onDisk) !== JSON.stringify(fresh)) { console.error(`\nFAILED: ${MANIFEST} is stale; run node verify-and-export.mjs`); process.exit(1); }
     pass(`${MANIFEST} is up to date`);
   } else {
+    fs.mkdirSync(path.dirname(at(DIST)), { recursive: true });
+    fs.writeFileSync(at(DIST), compiled.text);
+    fs.writeFileSync(at(IC_REPORT_FILE), icText);
     fs.writeFileSync(at(MANIFEST), text);
     pass(`${MANIFEST} written (${laws.length} laws, ${manifest.examples.length} examples)`);
   }

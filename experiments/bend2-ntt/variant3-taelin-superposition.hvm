@@ -11,7 +11,7 @@
 //   @v3_control  the same evaluator with the squares computed naively: this
 //                one shares nothing, and is here to show why
 //
-// The idea behind @v3 is Victor Taelin's (post dated 02/12/2026): evaluate
+// The idea behind @v3 is Victor Taelin's (project brief, citing a post dated 2026-12-02): evaluate
 //
 //     p(x) = even(x^2) + x * odd(x^2)
 //

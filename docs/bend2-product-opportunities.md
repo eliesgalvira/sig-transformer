@@ -6,7 +6,7 @@ _Snapshot: 2026-12-04, tested with Bend 2.0.39. Replaces the research snapshot o
 
 Use Bend 2 at build time, for exact proofs about finite transforms. Do not use it to replace the current FFT.
 
-The first exhibit now exists as a pilot in [`experiments/bend2-ntt/`](../experiments/bend2-ntt/README.md). It defines a length-8 transform over the integers modulo 17 twice, as a direct DFT and as a radix-2 butterfly network, and proves in Bend 2 that the two agree on every input. The proven code compiles to a JavaScript module, and a script exports a JSON manifest with the theorems, the butterfly network and verified examples. The whole round trip runs in about two seconds and is reproducible in CI.
+The first exhibit now exists as a pilot in [`experiments/bend2-ntt/`](../experiments/bend2-ntt/README.md). It defines a length-8 transform over the integers modulo 17 twice, as a direct DFT and as a radix-2 butterfly network, and proves in Bend 2 that the two agree on every input. The proven code compiles to a JavaScript module, and a script exports a JSON manifest with the theorems, the butterfly network and verified examples. The whole round trip runs in about two seconds on the pilot machine.
 
 That settles the question the earlier snapshot left open. Bend 2 earns a place when the product becomes a **proof-carrying Fourier laboratory**: each experiment shows a numerical result, the exact law behind it, a machine-checked proof, and a counterexample when the law was stated too broadly. Signal Workbench caps the transform at 16,384 samples and its browser FFT already handles that, so speed is not the argument.
 
@@ -128,7 +128,8 @@ Implement several algorithms against one exact specification. The checker establ
 | | Variant 1: direct DFT | Variant 2: radix-2 Cooley–Tukey | Variant 3: superposition FFT |
 | --- | --- | --- | --- |
 | Idea | every output on its own | butterflies share ω^k·O_k between two outputs | one evaluation of p(x) = even(x²) + x·odd(x²) on a superposition of all roots |
-| Field multiplications at N = 8 | N² = 64 | (N/2) log₂ N = 12 | N log₂ N = 24 |
+| Textbook field multiplications at N = 8 | N² = 64 | (N/2) log₂ N = 12 | N log₂ N = 24 |
+| Measured field multiplications in compiled Bend | 316 | 30 | — |
 | In Bend 2 | `dft8`, the specification | `ntt8`, **proved equal** to `dft8` for every input | not expressible: no superpositions |
 | Compiled to JavaScript | yes | yes | no |
 | In HVM4 | `@v1` | `@v2` | `@v3`, `@v3_inline` |
@@ -140,7 +141,7 @@ The line between the two systems matters, so here it is plainly.
 
 **Demonstrated for HVM4, not in Bend 2:** Variant 3. It is written in HVM4 syntax and executed by a small reference reducer that implements HVM4's documented interaction rules. It returns the same eight numbers as the oracle on 308 vectors. It carries no proof, and no native HVM4 run was made: `hvm4` is not installed here, and every count is labelled `"runtime": "reference-ic-evaluator"`, `"hvm4_native_available": false`. The `.hvm` file is ready to run with `hvm … -s` once HVM4 is built.
 
-Variant 3 follows an idea from Victor Taelin (post dated 02/12/2026). We could not retrieve his code, so the construction is ours. Its lesson is sharper than "superpositions give an FFT for free":
+Variant 3 follows an idea from Victor Taelin (project brief, citing a post dated 2026-12-02). We could not retrieve his code, so the construction is ours. Its lesson is sharper than "superpositions give an FFT for free":
 
 - Writing `x * x` on a superposed x shares nothing. HVM4 turns `&A{r, −r} * &A{r, −r}` into `&A{r², r²}`, which still carries the label A, and no rule merges equal branches. The control program does this and needs 80 multiplications, more than direct evaluation.
 - The sharing appears when the squares carry one label fewer per level. Level by level the roots are `&A{…}` with 8 branches, then x² with labels B and C only, then x⁴ with C only. The recursive calls then run on half the branches, and one multiplication per branch fans the results back out.
@@ -156,7 +157,7 @@ Counts on the reference reducer:
 | Variant 3: tower computed inline | 32 | 88 | 331 |
 | Control: squares as `x * x` | 80 | 216 | 916 |
 
-Multiplications are a property of the term graph and match the predicted formulas. Interaction totals depend on the encoding and on this reducer, so they are not HVM4 statistics.
+These counts assume lazy evaluation. The superposition totals exclude readout into the list representation used by the first two programs. Interaction totals depend on the encoding and on this reducer, so they are not HVM4 statistics.
 
 Do not add algorithms for their own sake. A mixed-radix variant or Bluestein belongs here only when it teaches a different decomposition.
 
@@ -208,7 +209,7 @@ Bend sources live in the repository. One command checks the proofs, compiles the
 node experiments/bend2-ntt/verify-and-export.mjs --check
 ```
 
-A failed proof fails the build. So does a stale manifest or a compiled module that differs from a fresh compilation. The browser never runs the checker and never sees Bend source.
+The standalone check fails when a proof fails. The application build and CI do not invoke it. So does a stale manifest or a compiled module that differs from a fresh compilation. The browser never runs the checker and never sees Bend source.
 
 Three practical points:
 
@@ -312,7 +313,7 @@ Its three success criteria:
 
 - **The proof is checked by Bend 2.** Yes, and by the Lean-proven kernel.
 - **The artifact is generated without scraping prose.** Yes: exit codes, parsed sources, executed code.
-- **The round trip is reproducible in CI.** Yes: `verify-and-export.mjs --check` is deterministic and fails on drift.
+- **Standalone CI-ready check.** `verify-and-export.mjs --check` is deterministic and fails on drift.
 
 ## Next
 

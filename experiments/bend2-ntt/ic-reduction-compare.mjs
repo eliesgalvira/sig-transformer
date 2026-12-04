@@ -16,7 +16,7 @@
 // as HVM4 performance. Interaction counts depend on details this reducer may
 // not share with the real runtime (how references unfold, how lets are
 // encoded, evaluation order under laziness). The arithmetic counts, one per
-// OP2-NUM-NUM interaction, are a property of the term graph and are the
+// OP2-NUM-NUM interaction, assume lazy evaluation and are the
 // numbers to compare. Every report carries
 //   "runtime": "reference-ic-evaluator", "hvm4_native_available": false.
 //
@@ -739,7 +739,7 @@ export function runComparison({ randomCount = 300, seed = 0x17b2ee } = {}) {
     schema_version: "1.0.0",
     runtime: "reference-ic-evaluator",
     hvm4_native_available: false,
-    disclaimer: "Counts come from the reference reducer in ic-reduction-compare.mjs, not from HVM4. No native HVM4 run was made. Interaction totals depend on reducer details and are not HVM4 statistics; arithmetic counts are a property of the term graph.",
+    disclaimer: "Counts come from the reference reducer in ic-reduction-compare.mjs, not from HVM4. No native HVM4 run was made. Interaction totals depend on reducer details and are not HVM4 statistics; arithmetic counts assume lazy evaluation.",
     hvm_source: HVM_SOURCE,
     interaction_rules_reference: "HigherOrderCO/HVM4 docs/hvm/interactions (commit 6defdfc7dae2a3cca5dd6e74ed0612385b5646a8)",
     field: { p: P, n: N, omega: OMEGA, omega_powers: powersOf(OMEGA) },

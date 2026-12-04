@@ -116,14 +116,14 @@ Trying to use the general theorem at w = 4 fails at exactly one place, the hypot
 | The compiled module computes the transform | exact agreement with `oracle.mjs` on 8 named vectors, all 136 scalar multiples of basis vectors, 5,000 random vectors, 1,000 random vectors with entries up to 999, and 2,000 vectors across the four valid roots |
 | The inverse round trip | tested on the first 6,144 of those vectors; not proved |
 
-`--check-only` and the controls run on every invocation. `--verdict` runs when `BENDTT` is set, when `lean` is on `PATH`, or when `--verdict` is passed; otherwise the manifest records it as `not_run`.
+`--check-only` and the controls run on every invocation. `--verdict` runs when `BENDTT` is set, when `lean` is on `PATH`, or when `--verdict` is passed; otherwise generation records `not_run` and check mode skips comparison of the stored verdict.
 
 ### Notes on Bend 2.0.39
 
 These came up while building the pilot.
 
 - **`--verdict` on NixOS.** Bend builds the kernel from `bend2/bendtt.lean` with Lean 4.34.0 into `~/.bend/bendtt/<hash>/`. That took 36 seconds. The binary it links asks for `/lib64/ld-linux-x86-64.so.2`, which NixOS does not have, so the run stops with "Could not start dynamically linked executable". Pointing `BENDTT` at `nixos-bendtt.sh`, which starts the same binary through the Nix glibc loader, fixes it; the recheck then takes about a second.
-- **Unvalidated `Nat`s in the JavaScript module.** A `Nat` passed as an argument is checked. A `Nat` inside a constructor, such as a field of `V8`, is not. A non-integer there makes the compiled `F.mod` loop forever, since it subtracts 17 and compares with `===`. Callers must validate vectors first; `verify-and-export.mjs` shows the wrapper.
+- **Unvalidated `Nat`s in the JavaScript module.** A `Nat` passed as an argument is checked. A `Nat` inside a constructor, such as a field of `V8`, is not. A non-integer there makes the compiled `F.mod` loop forever, since it subtracts 17 and compares with `===`. Callers must check the length and reduce each safe natural coefficient modulo 17 first; `verify-and-export.mjs` shows the wrapper.
 - **A catch-all case does not split.** `case k:` after `case 17n+p:` leaves `F.mod(k)` stuck in a proof. The seventeen cases have to be written out.
 - **Rewrites go one way.** `%e : P` replaces the right-hand side of `e` by its left-hand side. Going the other way needs `Equal.sym` with both sides spelled out, so each lemma is stated in the direction its users need.
 - **State outside the repository.** Bend writes `~/.bend/check.json` (an update check, also with `BEND_NO_TELEMETRY=1`) and the kernel cache under `~/.bend/bendtt/`.
@@ -137,7 +137,7 @@ These came up while building the pilot.
 
 Bend 2 runs on its own runtime, BendRT. It has no superpositions and does not target HVM4, so this variant cannot be written in Bend 2 today. It is written for HVM4 in `variant3-taelin-superposition.hvm` and executed by the reference reducer in `ic-reduction-compare.mjs`.
 
-**No native HVM4 run was made.** `hvm4` is not installed here. Every number in this section comes from the reference reducer, and every report says so with `"runtime": "reference-ic-evaluator"` and `"hvm4_native_available": false`. The idea is Victor Taelin's (post dated 02/12/2026). We could not retrieve his code, so the construction is ours.
+**No native HVM4 run was made.** `hvm4` is not installed here. Every number in this section comes from the reference reducer, and every report says so with `"runtime": "reference-ic-evaluator"` and `"hvm4_native_available": false`. The idea is Victor Taelin's (project brief, citing a post dated 2026-12-02). We could not retrieve his code, so the construction is ours.
 
 ### The idea
 
@@ -173,7 +173,7 @@ All five programs return the same eight numbers as the oracle on 308 vectors. Th
 
 How to read this:
 
-- **Multiplications are the comparable column.** One per `OP2-NUM-NUM` interaction on `*`. It is a property of the term graph, not of this reducer.
+- **Multiplications are the comparable column.** One per `OP2-NUM-NUM` interaction on `*`. These counts assume lazy evaluation. Superposition readout into a list is excluded.
 - **Variant 3 uses twice the multiplications of Cooley–Tukey.** A butterfly computes t = ω^k·O once and uses it with both signs. The superposition multiplies each of the two signed roots by O separately. Both are O(N log N).
 - **Interaction totals depend on the encoding.** Variant 2 pays for building and joining lists; Variant 3 pays for dup–sup commutations. HVM4 would count differently.
 - **Variant 2's higher add/sub and mod counts** come from writing subtraction as `(e + 17 − t) % 17` and reducing t first.
@@ -217,11 +217,13 @@ const X = ntt.ntt8({ $: "V8", x0: 1, x1: 2, x2: 3, x3: 4, x4: 5, x5: 6, x6: 7, x
 // { $: "V8", x0: 2, x1: 8, x2: 14, x3: 6, x4: 13, x5: 3, x6: 12, x7: 1 }
 ```
 
-Every non-IO def is exported under its Bend name, so `ntt["F.mul"](16, 16)` is 1. The module runs on one thread. Validate inputs before calling: every field must be a non-negative integer.
+Every non-IO def is exported under its Bend name, so `ntt["F.mul"](16, 16)` is 1. The module runs on one thread. Validate inputs before calling: require exactly eight safe natural coefficients for V8 and reduce each modulo 17.
 
 Bend can also bundle for the browser directly. `bend page.html -o out` turned a page that imports `ntt8_mod17.bend` into a 4 KB script.
 
-## CI
+## Standalone CI-ready check
+
+The repository workflow does not invoke this command. The Linux x64 [Bend 2.0.39 release archive](https://github.com/bendlang/bend/releases/download/v2.0.39/bend-2.0.39-linux-x64.tar.gz) has SHA-256 (SRI) `sha256-bPRi/Y9wsJSklQ67cJqcT/2PHRGJ2c7fH9Y81dBBx6s=`.
 
 ```sh
 BEND_BIN=/path/to/bend node experiments/bend2-ntt/verify-and-export.mjs --check
@@ -235,4 +237,3 @@ The manifest pins the compiler version, so a different Bend release shows up as 
 
 - Prove the inverse round trip.
 - Run the `.hvm` file on native HVM4 and put its statistics next to the reference counts.
-- Render the manifest in a throwaway Solid route.

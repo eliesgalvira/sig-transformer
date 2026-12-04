@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "runtime": "reference-ic-evaluator",
   "hvm4_native_available": false,
-  "disclaimer": "Counts come from the reference reducer in ic-reduction-compare.mjs, not from HVM4. No native HVM4 run was made. Interaction totals depend on reducer details and are not HVM4 statistics; arithmetic counts are a property of the term graph.",
+  "disclaimer": "Counts come from the reference reducer in ic-reduction-compare.mjs, not from HVM4. No native HVM4 run was made. Interaction totals depend on reducer details and are not HVM4 statistics; arithmetic counts assume lazy evaluation.",
   "hvm_source": "variant3-taelin-superposition.hvm",
   "interaction_rules_reference": "HigherOrderCO/HVM4 docs/hvm/interactions (commit 6defdfc7dae2a3cca5dd6e74ed0612385b5646a8)",
   "field": {

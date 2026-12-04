@@ -3323,7 +3323,7 @@
     "calling_convention": {
       "nat": "a JavaScript number (a non-negative integer)",
       "vector": "{ \"$\": \"V8\", \"x0\": n, ..., \"x7\": n }",
-      "caveat": "bend validates Nat arguments passed directly but not Nats inside a constructor. A non-integer field makes the compiled code loop forever, so callers must validate vectors before the call.",
+      "caveat": "bend validates Nat arguments passed directly but not Nats inside a constructor. A non-integer field makes the compiled code loop forever, so callers must check exact vector length and reduce each safe natural coefficient modulo 17 before the call.",
       "threads": "single-threaded: the JavaScript target runs parallel calls sequentially"
     }
   },
@@ -4290,6 +4290,7 @@
       "idea": "X_k = sum_j x_j w^(jk), each output computed on its own.",
       "complexity": "O(N^2)",
       "field_multiplications": {
+        "basis": "textbook count",
         "formula": "N^2",
         "n8": 64
       },
@@ -4299,6 +4300,7 @@
       },
       "bend": {
         "def": "dft8",
+        "measured_field_multiplications": 316,
         "status": "specification; compiled to JavaScript",
         "proved": "it is the left-hand side of LAWS/dft8_eq_ntt8"
       },
@@ -4322,6 +4324,7 @@
       "idea": "Split by index parity, transform both halves with w^2, combine with butterflies E +- w^k O.",
       "complexity": "O(N log N)",
       "field_multiplications": {
+        "basis": "textbook count",
         "formula": "(N/2) * log2(N)",
         "n8": 12
       },
@@ -4331,6 +4334,7 @@
       },
       "bend": {
         "def": "ntt8",
+        "measured_field_multiplications": 30,
         "status": "compiled to JavaScript",
         "proved": "equal to Variant 1 on every input: LAWS/dft8_eq_ntt8"
       },
@@ -4354,6 +4358,7 @@
       "idea": "p(x) = even(x^2) + x * odd(x^2), evaluated once on a superposition of all N roots; the squares carry one label fewer per level, so each level does N multiplications.",
       "complexity": "O(N log N)",
       "field_multiplications": {
+        "basis": "textbook count",
         "formula": "N * log2(N)",
         "n8": 24
       },
