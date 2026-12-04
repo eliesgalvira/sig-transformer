@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ntt8-mod17.manifest.schema.json",
+  "title": "ntt8-mod17 manifest",
+  "description": "Build artifact of experiments/bend2-ntt: what Bend 2 proved about the length-8 transform over Z_17, the compiled module, verified examples, and the structure a UI needs to draw the butterfly network next to the proof. Written by verify-and-export.mjs; every value is derived from the Bend sources, from exit codes, or from executing code.",
+  "type": "object",
+  "required": ["schema_version", "artifact", "compiler", "verification", "field", "theorems", "proof_tree", "butterfly_network", "compiled_module", "examples", "property_checks", "invalid_root", "algorithms", "variant3"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": "1.0.0", "description": "Version of this schema. Bumped on any breaking change." },
+    "artifact": { "const": "ntt8-mod17" },
+    "title": { "type": "string" },
+    "generated_by": { "type": "string" },
+    "compiler": {
+      "type": "object",
+      "description": "The compiler that checked the proofs and produced the module.",
+      "required": ["name", "version", "runtime", "license"],
+      "properties": {
+        "name": { "const": "bend" },
+        "version": { "type": "string", "description": "As printed by `bend version`." },
+        "language": { "type": "string" },
+        "runtime": { "type": "string" },
+        "repository": { "type": "string" },
+        "license": { "type": "string" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "description": "How the laws were checked. `check_only` is required to pass; `verdict` is the optional second check by the Lean-proven kernel.",
+      "required": ["status", "check_only", "verdict", "controls", "sources"],
+      "properties": {
+        "status": { "enum": ["passed", "failed"] },
+        "check_only": { "$ref": "#/$defs/check" },
+        "verdict": {
+          "type": "object",
+          "required": ["command", "status"],
+          "properties": {
+            "command": { "type": "string" },
+            "status": { "enum": ["passed", "failed", "not_run"], "description": "not_run: neither BENDTT nor Lean was available when the manifest was written." },
+            "kernel": { "type": "string" },
+            "meaning": { "type": "string" }
+          }
+        },
+        "controls": {
+          "type": "array",
+          "description": "Claims that are false or unproven. The checker must reject each one, which shows the gate can fail.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "description", "expected", "result"],
+            "properties": {
+              "id": { "type": "string" },
+              "description": { "type": "string" },
+              "expected": { "const": "rejected" },
+              "result": { "enum": ["rejected", "accepted"] }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "role", "sha256"],
+            "properties": {
+              "file": { "type": "string" },
+              "role": { "enum": ["code", "laws", "lemmas", "proofs"] },
+              "description": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "description": "The field Z_p, the transform length and the root of unity.",
+      "required": ["p", "n", "omega", "omega_inverse", "n_inverse", "omega_powers", "valid_roots", "facts"],
+      "properties": {
+        "p": { "const": 17 },
+        "n": { "const": 8 },
+        "omega": { "const": 2 },
+        "omega_inverse": { "type": "integer" },
+        "n_inverse": { "type": "integer" },
+        "omega_powers": { "$ref": "#/$defs/vector8", "description": "omega^0 .. omega^7." },
+        "omega_order": { "type": "integer" },
+        "valid_roots": { "type": "array", "items": { "type": "integer" }, "description": "Every w in Z_17 with w^(N/2) = -1." },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["statement", "value", "holds"],
+            "properties": { "statement": { "type": "string" }, "value": { "type": "integer" }, "holds": { "type": "boolean" } }
+          }
+        },
+        "representation": { "type": "string" }
+      }
+    },
+    "theorems": {
+      "type": "object",
+      "description": "Every law in the Bend sources. `headline` are the claims of LAWS.bend; `lemmas` are the steps that prove them.",
+      "required": ["headline", "lemmas", "not_proved"],
+      "properties": {
+        "headline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/law" } },
+        "lemmas": { "type": "array", "items": { "$ref": "#/$defs/law" } },
+        "not_proved": {
+          "type": "array",
+          "description": "Claims the pilot relies on in tests but has not proved.",
+          "items": {
+            "type": "object",
+            "required": ["claim", "status"],
+            "properties": { "claim": { "type": "string" }, "status": { "enum": ["tested", "open"] }, "evidence": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "proof_tree": {
+      "type": "object",
+      "required": ["root", "order", "induction"],
+      "properties": {
+        "root": { "type": "string", "description": "Id of the pilot theorem." },
+        "description": { "type": "string" },
+        "order": { "type": "array", "items": { "type": "string" }, "description": "Ids of every law the root depends on, dependencies first." },
+        "induction": { "$ref": "#/$defs/induction" }
+      }
+    },
+    "butterfly_network": {
+      "type": "object",
+      "required": ["size", "input_order", "stages"],
+      "properties": {
+        "description": { "type": "string" },
+        "size": { "const": 8 },
+        "input_order": { "$ref": "#/$defs/vector8", "description": "Position p is loaded with x[input_order[p]]: bit-reversed order." },
+        "stages": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["stage", "block_size", "root", "half_turn", "butterflies"],
+            "properties": {
+              "stage": { "type": "integer" },
+              "block_size": { "enum": [2, 4, 8] },
+              "root": { "type": "integer", "description": "The primitive block_size-th root this stage uses: omega^(N / block_size)." },
+              "root_as_power_of_omega": { "type": "integer" },
+              "half_turn": { "type": "object", "required": ["statement", "value", "holds"], "properties": { "statement": { "type": "string" }, "value": { "type": "integer" }, "holds": { "type": "boolean" } } },
+              "butterflies": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "required": ["id", "block", "k", "coefficients", "twiddle", "inputs", "outputs"],
+                  "properties": {
+                    "id": { "type": "string", "description": "s<stage>.b<block>.k<k>" },
+                    "block": { "type": "integer" },
+                    "k": { "type": "integer" },
+                    "coefficients": { "type": "array", "items": { "type": "integer" }, "description": "Input indices whose polynomial this block transforms." },
+                    "twiddle": { "type": "object", "required": ["base", "exponent", "value"], "properties": { "base": { "type": "integer" }, "exponent": { "type": "integer" }, "value": { "type": "integer" } } },
+                    "inputs": { "type": "object", "required": ["even", "odd"], "properties": { "even": { "type": "integer" }, "odd": { "type": "integer" } } },
+                    "outputs": {
+                      "type": "object",
+                      "required": ["upper", "lower"],
+                      "properties": { "upper": { "$ref": "#/$defs/wire" }, "lower": { "$ref": "#/$defs/wire" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "compiled_module": {
+      "type": "object",
+      "required": ["file", "command", "sha256", "exports", "calling_convention"],
+      "properties": {
+        "file": { "type": "string" },
+        "command": { "type": "string" },
+        "format": { "type": "string" },
+        "sha256": { "type": "string" },
+        "bytes": { "type": "integer" },
+        "exports": { "type": "array", "items": { "type": "string" } },
+        "calling_convention": { "type": "object" }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "description": "Vectors run through the compiled Bend module. All comparisons are exact.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "input", "direct_dft", "radix2_ntt", "agree", "oracle", "stages", "inverse_roundtrip"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "input": { "$ref": "#/$defs/vector8" },
+          "direct_dft": { "$ref": "#/$defs/vector8", "description": "Output of the compiled dft8." },
+          "radix2_ntt": { "$ref": "#/$defs/vector8", "description": "Output of the compiled ntt8." },
+          "agree": { "type": "boolean" },
+          "oracle": {
+            "type": "object",
+            "required": ["direct_dft", "radix2_ntt", "agree_with_compiled"],
+            "properties": { "direct_dft": { "$ref": "#/$defs/vector8" }, "radix2_ntt": { "$ref": "#/$defs/vector8" }, "agree_with_compiled": { "type": "boolean" } }
+          },
+          "stages": {
+            "type": "object",
+            "description": "The eight wires after each butterfly stage, in network position order.",
+            "required": ["after_stage_1", "after_stage_2", "after_stage_3"],
+            "properties": { "after_stage_1": { "$ref": "#/$defs/vector8" }, "after_stage_2": { "$ref": "#/$defs/vector8" }, "after_stage_3": { "$ref": "#/$defs/vector8" } }
+          },
+          "inverse_roundtrip": { "type": "object", "required": ["output", "recovers_input"], "properties": { "output": { "$ref": "#/$defs/vector8" }, "recovers_input": { "type": "boolean" } } }
+        }
+      }
+    },
+    "property_checks": {
+      "type": "object",
+      "required": ["seed", "suites"],
+      "properties": { "seed": { "type": "string" }, "generator": { "type": "string" }, "comparison": { "type": "string" }, "suites": { "type": "object" }, "valid_roots": { "type": "array", "items": { "type": "integer" } } }
+    },
+    "invalid_root": {
+      "type": "object",
+      "description": "What happens with w = 4, a root of order 4. Each part names the law that proves it and repeats the computation with the compiled module.",
+      "required": ["omega", "order", "failed_hypothesis", "counterexample", "not_injective"],
+      "properties": {
+        "omega": { "const": 4 },
+        "order": { "type": "integer" },
+        "failed_hypothesis": { "type": "object", "required": ["law", "computed", "required", "holds"], "properties": { "law": { "type": "string" }, "statement": { "type": "string" }, "lhs": { "type": "string" }, "computed": { "type": "integer" }, "required": { "type": "integer" }, "holds": { "const": false } } },
+        "counterexample": { "type": "object", "required": ["law", "input", "direct_dft", "butterfly_network", "first_mismatch_index", "agree"], "properties": { "law": { "type": "string" }, "input": { "$ref": "#/$defs/vector8" }, "direct_dft": { "$ref": "#/$defs/vector8" }, "butterfly_network": { "$ref": "#/$defs/vector8" }, "first_mismatch_index": { "type": "integer" }, "agree": { "const": false } } },
+        "not_injective": { "type": "object", "required": ["law", "u", "v", "dft_u", "dft_v", "same_spectrum"], "properties": { "law": { "type": "string" }, "u": { "$ref": "#/$defs/vector8" }, "v": { "$ref": "#/$defs/vector8" }, "dft_u": { "$ref": "#/$defs/vector8" }, "dft_v": { "$ref": "#/$defs/vector8" }, "same_spectrum": { "const": true } } }
+      }
+    },
+    "algorithms": {
+      "type": "array",
+      "description": "The comparison table: three ways to compute the same transform.",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "idea", "complexity", "field_multiplications", "field_additions", "bend", "ic_reference"],
+        "properties": {
+          "id": { "enum": ["variant1-direct-dft", "variant2-radix2-cooley-tukey", "variant3-taelin-superposition"] },
+          "name": { "type": "string" },
+          "idea": { "type": "string" },
+          "complexity": { "type": "string" },
+          "field_multiplications": { "$ref": "#/$defs/count" },
+          "field_additions": { "$ref": "#/$defs/count" },
+          "bend": { "type": "object", "required": ["def", "status", "proved"], "properties": { "def": { "type": ["string", "null"] }, "status": { "type": "string" }, "proved": { "type": "string" } } },
+          "ic_reference": { "$ref": "#/$defs/measured" },
+          "related": { "type": "object" }
+        }
+      }
+    },
+    "variant3": {
+      "type": "object",
+      "description": "The superposition variant: an HVM4 specification run on a reference reducer. Never native HVM4 numbers.",
+      "required": ["runtime", "hvm4_native_available", "hvm_source", "formula", "root_tower", "verification", "variants"],
+      "properties": {
+        "status": { "type": "string" },
+        "runtime": { "const": "reference-ic-evaluator" },
+        "hvm4_native_available": { "const": false },
+        "hvm_source": { "type": "string" },
+        "report": { "type": "string" },
+        "formula": { "type": "string" },
+        "mechanism": { "type": "string" },
+        "root_tower": {
+          "type": "object",
+          "required": ["levels"],
+          "properties": {
+            "description": { "type": "string" },
+            "bit_reversed_leaf_order": { "$ref": "#/$defs/vector8" },
+            "levels": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["level", "labels", "values", "sign_label", "pairs", "squares"],
+                "properties": {
+                  "level": { "type": "integer" },
+                  "labels": { "type": "array", "items": { "type": "string" } },
+                  "values": { "type": "array", "items": { "type": "integer" } },
+                  "sign_label": { "type": "string" },
+                  "pairs": { "type": "array", "items": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 } },
+                  "squares": { "type": "array", "items": { "type": "integer" } }
+                }
+              }
+            }
+          }
+        },
+        "counting": { "type": "object" },
+        "verification": { "type": "object", "required": ["vectors_checked", "all_passed"], "properties": { "vectors_checked": { "type": "integer" }, "all_passed": { "const": true } } },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "hvm_entry", "arithmetic", "predicted_multiplications", "interactions"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "hvm_entry": { "type": "string" },
+              "input_encoding": { "type": "string" },
+              "result_shape": { "type": "string" },
+              "arithmetic": { "$ref": "#/$defs/arithmetic" },
+              "predicted_multiplications": { "type": "object", "required": ["formula", "value"], "properties": { "formula": { "type": "string" }, "value": { "type": "integer" } } },
+              "interactions": { "type": "object", "required": ["total", "by_rule"], "properties": { "total": { "type": "integer" }, "by_rule": { "type": "object" } } },
+              "reference_unfoldings": { "type": "integer" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vector8": { "type": "array", "items": { "type": "integer" }, "minItems": 8, "maxItems": 8 },
+    "check": {
+      "type": "object",
+      "required": ["command", "status"],
+      "properties": { "command": { "type": "string" }, "status": { "enum": ["passed", "failed"] }, "meaning": { "type": "string" } }
+    },
+    "count": { "type": "object", "required": ["formula", "n8"], "properties": { "formula": { "type": "string" }, "n8": { "type": "integer", "description": "The formula at N = 8." } } },
+    "arithmetic": {
+      "type": "object",
+      "required": ["multiplications", "additions", "subtractions", "reductions_mod_17", "total"],
+      "properties": { "multiplications": { "type": "integer" }, "additions": { "type": "integer" }, "subtractions": { "type": "integer" }, "reductions_mod_17": { "type": "integer" }, "total": { "type": "integer" } }
+    },
+    "measured": {
+      "type": "object",
+      "description": "Counts measured on the reference reducer for the matching program of the .hvm file.",
+      "required": ["runtime", "hvm4_native_available", "hvm_entry", "arithmetic", "interactions"],
+      "properties": {
+        "runtime": { "const": "reference-ic-evaluator" },
+        "hvm4_native_available": { "const": false },
+        "hvm_entry": { "type": "string" },
+        "arithmetic": { "$ref": "#/$defs/arithmetic" },
+        "interactions": { "type": "integer" }
+      }
+    },
+    "wire": {
+      "type": "object",
+      "required": ["position", "formula", "evaluates_at", "law"],
+      "properties": {
+        "position": { "type": "integer" },
+        "formula": { "enum": ["E + t", "E - t"] },
+        "evaluates_at": { "type": "integer", "description": "The point at which this wire holds the block polynomial's value." },
+        "law": { "type": "string", "description": "Id of the law that justifies this output." }
+      }
+    },
+    "law": {
+      "type": "object",
+      "required": ["id", "name", "file", "line", "binders", "assumptions", "statement", "status", "proof", "depends_on"],
+      "properties": {
+        "id": { "type": "string", "description": "<file stem>/<law name>, e.g. LAWS/dft8_eq_ntt8." },
+        "name": { "type": "string" },
+        "file": { "type": "string" },
+        "line": { "type": "integer" },
+        "group": { "type": ["string", "null"], "description": "The section of the source file the law sits in." },
+        "description": { "type": "string", "description": "The comment above the law in the source." },
+        "title": { "type": "string" },
+        "reading": { "type": "string", "description": "The statement in ordinary mathematical words (headline laws only)." },
+        "assumptions_reading": { "type": "array", "items": { "type": "string" } },
+        "binders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["quantifier", "name", "quantity", "type", "is_hypothesis"],
+            "properties": {
+              "quantifier": { "enum": ["forall", "exists"] },
+              "name": { "type": "string" },
+              "quantity": { "enum": ["erased", "affine", "reusable"] },
+              "type": { "type": "string" },
+              "is_hypothesis": { "type": "boolean", "description": "True when the binder is a proof of an equation rather than a value." }
+            }
+          }
+        },
+        "assumptions": { "type": "array", "items": { "type": "string" }, "description": "The types of the hypothesis binders, as written in Bend." },
+        "statement": { "type": "string", "description": "The claim, as written in Bend." },
+        "status": { "enum": ["proved", "unverified"] },
+        "proof": {
+          "type": ["object", "null"],
+          "required": ["file", "def", "line"],
+          "properties": { "file": { "type": "string" }, "def": { "type": "string" }, "line": { "type": "integer" } }
+        },
+        "by_induction": { "type": "boolean" },
+        "depends_on": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "induction": {
+      "type": "object",
+      "required": ["law", "size", "root", "coefficients", "hypothesis", "claim"],
+      "properties": {
+        "law": { "type": "string" },
+        "size": { "enum": [2, 4, 8] },
+        "root": { "type": "integer" },
+        "coefficients": { "type": "array", "items": { "type": "integer" } },
+        "hypothesis": { "type": "object", "required": ["statement", "holds"], "properties": { "statement": { "type": "string" }, "holds": { "type": "boolean" } } },
+        "claim": { "type": "string" },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/induction" }, "minItems": 2, "maxItems": 2 }
+      }
+    }
+  }
+}

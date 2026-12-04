@@ -1,0 +1,961 @@
+{
+  "schema_version": "1.0.0",
+  "runtime": "reference-ic-evaluator",
+  "hvm4_native_available": false,
+  "disclaimer": "Counts come from the reference reducer in ic-reduction-compare.mjs, not from HVM4. No native HVM4 run was made. Interaction totals depend on reducer details and are not HVM4 statistics; arithmetic counts are a property of the term graph.",
+  "hvm_source": "variant3-taelin-superposition.hvm",
+  "interaction_rules_reference": "HigherOrderCO/HVM4 docs/hvm/interactions (commit 6defdfc7dae2a3cca5dd6e74ed0612385b5646a8)",
+  "field": {
+    "p": 17,
+    "n": 8,
+    "omega": 2,
+    "omega_powers": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      15,
+      13,
+      9
+    ]
+  },
+  "counting": {
+    "interaction": "One application of a rule listed in by_rule. Unfolding a @reference and reading a normal form back are not interactions.",
+    "arithmetic": "One OP2-NUM-NUM interaction per machine operation, split by operator. A field multiplication is one * and one % 17.",
+    "evaluation": "Lazy, to full normal form of the result. Counts are the same for every input vector, because no rule depends on the value of a number."
+  },
+  "verification": {
+    "vectors_checked": 308,
+    "named_vectors": 8,
+    "random_vectors": 300,
+    "random_seed": 1553134,
+    "checks": [
+      "every variant equals the JavaScript direct DFT on every vector",
+      "the JavaScript direct DFT equals the JavaScript radix-2 NTT on every vector",
+      "interaction counts are identical on every vector",
+      "measured multiplications equal the predicted formula for every variant",
+      "@main of the .hvm file collapses to the transform of the ramp",
+      "each level of the root tower is the square of the previous one, with one label fewer"
+    ],
+    "all_passed": true
+  },
+  "variants": [
+    {
+      "id": "variant1-direct",
+      "title": "Variant 1: direct evaluation",
+      "summary": "Horner's rule at each of the 8 roots, one root at a time. Nothing is shared between roots.",
+      "hvm_entry": "@v1",
+      "input_encoding": "list of coefficients in natural order",
+      "result_shape": "list",
+      "arithmetic": {
+        "multiplications": 64,
+        "additions": 64,
+        "subtractions": 0,
+        "reductions_mod_17": 64,
+        "total": 192
+      },
+      "predicted_multiplications": {
+        "formula": "N^2",
+        "value": 64
+      },
+      "interactions": {
+        "total": 712,
+        "by_rule": {
+          "APP-LAM": 201,
+          "APP-SUP": 0,
+          "APP-MAT-CTR": 136,
+          "APP-MAT-SUP": 0,
+          "APP-ERA": 0,
+          "DUP-SUP-ANNIHILATE": 0,
+          "DUP-SUP-COMMUTE": 0,
+          "DUP-NUM": 120,
+          "DUP-CTR": 63,
+          "DUP-LAM": 0,
+          "DUP-MAT": 0,
+          "DUP-ERA": 0,
+          "OP2-SUP": 0,
+          "OP2-NUM-SUP": 0,
+          "OP2-NUM-NUM": 192
+        }
+      },
+      "reference_unfoldings": 73
+    },
+    {
+      "id": "variant2-cooley-tukey",
+      "title": "Variant 2: radix-2 Cooley-Tukey",
+      "summary": "Explicit butterflies. Each product w^k * O_k is computed once and used for two outputs.",
+      "hvm_entry": "@v2",
+      "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+      "result_shape": "list",
+      "arithmetic": {
+        "multiplications": 12,
+        "additions": 24,
+        "subtractions": 12,
+        "reductions_mod_17": 36,
+        "total": 84
+      },
+      "predicted_multiplications": {
+        "formula": "(N/2) * log2(N)",
+        "value": 12
+      },
+      "interactions": {
+        "total": 480,
+        "by_rule": {
+          "APP-LAM": 224,
+          "APP-SUP": 0,
+          "APP-MAT-CTR": 134,
+          "APP-MAT-SUP": 0,
+          "APP-ERA": 0,
+          "DUP-SUP-ANNIHILATE": 0,
+          "DUP-SUP-COMMUTE": 0,
+          "DUP-NUM": 29,
+          "DUP-CTR": 9,
+          "DUP-LAM": 0,
+          "DUP-MAT": 0,
+          "DUP-ERA": 0,
+          "OP2-SUP": 0,
+          "OP2-NUM-SUP": 0,
+          "OP2-NUM-NUM": 84
+        }
+      },
+      "reference_unfoldings": 61
+    },
+    {
+      "id": "variant3-superposition",
+      "title": "Variant 3: superposed roots, tower of squares",
+      "summary": "p(x) = even(x^2) + x * odd(x^2), evaluated once on a superposition of all 8 roots. The squares are supplied with one label fewer per level.",
+      "hvm_entry": "@v3",
+      "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+      "result_shape": "C>B>A",
+      "arithmetic": {
+        "multiplications": 24,
+        "additions": 24,
+        "subtractions": 0,
+        "reductions_mod_17": 24,
+        "total": 72
+      },
+      "predicted_multiplications": {
+        "formula": "N * log2(N)",
+        "value": 24
+      },
+      "interactions": {
+        "total": 296,
+        "by_rule": {
+          "APP-LAM": 45,
+          "APP-SUP": 0,
+          "APP-MAT-CTR": 29,
+          "APP-MAT-SUP": 0,
+          "APP-ERA": 0,
+          "DUP-SUP-ANNIHILATE": 24,
+          "DUP-SUP-COMMUTE": 20,
+          "DUP-NUM": 51,
+          "DUP-CTR": 4,
+          "DUP-LAM": 0,
+          "DUP-MAT": 0,
+          "DUP-ERA": 0,
+          "OP2-SUP": 39,
+          "OP2-NUM-SUP": 12,
+          "OP2-NUM-NUM": 72
+        }
+      },
+      "reference_unfoldings": 17
+    },
+    {
+      "id": "variant3-superposition-inline",
+      "title": "Variant 3 (inline tower)",
+      "summary": "The same, with each square computed inside the evaluator after projecting the positive branch out of the sign superposition.",
+      "hvm_entry": "@v3_inline",
+      "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+      "result_shape": "C>B>A",
+      "arithmetic": {
+        "multiplications": 32,
+        "additions": 24,
+        "subtractions": 0,
+        "reductions_mod_17": 32,
+        "total": 88
+      },
+      "predicted_multiplications": {
+        "formula": "N * log2(N) + N * (log2(N) - 1) / 2",
+        "value": 32
+      },
+      "interactions": {
+        "total": 331,
+        "by_rule": {
+          "APP-LAM": 33,
+          "APP-SUP": 0,
+          "APP-MAT-CTR": 15,
+          "APP-MAT-SUP": 0,
+          "APP-ERA": 0,
+          "DUP-SUP-ANNIHILATE": 32,
+          "DUP-SUP-COMMUTE": 32,
+          "DUP-NUM": 70,
+          "DUP-CTR": 0,
+          "DUP-LAM": 0,
+          "DUP-MAT": 0,
+          "DUP-ERA": 0,
+          "OP2-SUP": 49,
+          "OP2-NUM-SUP": 12,
+          "OP2-NUM-NUM": 88
+        }
+      },
+      "reference_unfoldings": 16
+    },
+    {
+      "id": "variant3-control-no-tower",
+      "title": "Control: superposed roots, squares computed as x * x",
+      "summary": "The same evaluator without the tower. x * x keeps every label, so nothing is shared.",
+      "hvm_entry": "@v3_control",
+      "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+      "result_shape": "A>B>C",
+      "arithmetic": {
+        "multiplications": 80,
+        "additions": 56,
+        "subtractions": 0,
+        "reductions_mod_17": 80,
+        "total": 216
+      },
+      "predicted_multiplications": {
+        "formula": "N * (N - 1) + N * (N/2 - 1)",
+        "value": 80
+      },
+      "interactions": {
+        "total": 916,
+        "by_rule": {
+          "APP-LAM": 45,
+          "APP-SUP": 0,
+          "APP-MAT-CTR": 22,
+          "APP-MAT-SUP": 0,
+          "APP-ERA": 0,
+          "DUP-SUP-ANNIHILATE": 63,
+          "DUP-SUP-COMMUTE": 119,
+          "DUP-NUM": 262,
+          "DUP-CTR": 0,
+          "DUP-LAM": 0,
+          "DUP-MAT": 0,
+          "DUP-ERA": 0,
+          "OP2-SUP": 161,
+          "OP2-NUM-SUP": 28,
+          "OP2-NUM-NUM": 216
+        }
+      },
+      "reference_unfoldings": 16
+    }
+  ],
+  "root_tower": {
+    "description": "xs = [x, x^2, x^4]. Level i pairs each value with its negative under one label; squaring removes that label and gives level i + 1.",
+    "bit_reversed_leaf_order": [
+      0,
+      4,
+      2,
+      6,
+      1,
+      5,
+      3,
+      7
+    ],
+    "levels": [
+      {
+        "level": 0,
+        "labels": [
+          "A",
+          "B",
+          "C"
+        ],
+        "values": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "sign_label": "A",
+        "pairs": [
+          [
+            1,
+            16
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            4,
+            13
+          ],
+          [
+            8,
+            9
+          ]
+        ],
+        "squares": [
+          1,
+          4,
+          16,
+          13
+        ]
+      },
+      {
+        "level": 1,
+        "labels": [
+          "B",
+          "C"
+        ],
+        "values": [
+          1,
+          4,
+          16,
+          13
+        ],
+        "sign_label": "B",
+        "pairs": [
+          [
+            1,
+            16
+          ],
+          [
+            4,
+            13
+          ]
+        ],
+        "squares": [
+          1,
+          16
+        ]
+      },
+      {
+        "level": 2,
+        "labels": [
+          "C"
+        ],
+        "values": [
+          1,
+          16
+        ],
+        "sign_label": "C",
+        "pairs": [
+          [
+            1,
+            16
+          ]
+        ],
+        "squares": [
+          1
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "name": "impulse",
+      "input": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "outputs": {
+        "variant1-direct": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "variant2-cooley-tukey": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "variant3-superposition": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "variant3-superposition-inline": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "variant3-control-no-tower": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "shifted-impulse",
+      "input": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        15,
+        13,
+        9
+      ],
+      "outputs": {
+        "variant1-direct": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "variant2-cooley-tukey": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "variant3-superposition": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "variant3-superposition-inline": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "variant3-control-no-tower": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "constant",
+      "input": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outputs": {
+        "variant1-direct": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant2-cooley-tukey": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant3-superposition": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant3-superposition-inline": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant3-control-no-tower": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "alternating",
+      "input": [
+        1,
+        16,
+        1,
+        16,
+        1,
+        16,
+        1,
+        16
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "outputs": {
+        "variant1-direct": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "variant2-cooley-tukey": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "variant3-superposition": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "variant3-superposition-inline": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "variant3-control-no-tower": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "ramp",
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "expected": [
+        2,
+        8,
+        14,
+        6,
+        13,
+        3,
+        12,
+        1
+      ],
+      "outputs": {
+        "variant1-direct": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ],
+        "variant2-cooley-tukey": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ],
+        "variant3-superposition": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ],
+        "variant3-superposition-inline": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ],
+        "variant3-control-no-tower": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "arbitrary-a",
+      "input": [
+        3,
+        1,
+        4,
+        1,
+        5,
+        9,
+        2,
+        6
+      ],
+      "expected": [
+        14,
+        1,
+        14,
+        1,
+        14,
+        11,
+        7,
+        13
+      ],
+      "outputs": {
+        "variant1-direct": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ],
+        "variant2-cooley-tukey": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ],
+        "variant3-superposition": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ],
+        "variant3-superposition-inline": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ],
+        "variant3-control-no-tower": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "arbitrary-b",
+      "input": [
+        16,
+        0,
+        15,
+        2,
+        13,
+        11,
+        7,
+        16
+      ],
+      "expected": [
+        12,
+        3,
+        13,
+        8,
+        5,
+        16,
+        1,
+        2
+      ],
+      "outputs": {
+        "variant1-direct": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ],
+        "variant2-cooley-tukey": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ],
+        "variant3-superposition": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ],
+        "variant3-superposition-inline": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ],
+        "variant3-control-no-tower": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ]
+      },
+      "all_agree": true
+    },
+    {
+      "name": "zero",
+      "input": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outputs": {
+        "variant1-direct": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant2-cooley-tukey": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant3-superposition": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant3-superposition-inline": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "variant3-control-no-tower": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "all_agree": true
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+// variant3-taelin-superposition.hvm
+// =================================
+// The length-8 transform over Z_17 (p = 17, w = 2), written for HVM4 in four
+// ways, so that the cost of each can be counted on the same reducer:
+//
+//   @v1          direct evaluation at each root, one root at a time
+//   @v2          explicit radix-2 Cooley-Tukey butterflies
+//   @v3          one naive evaluator applied to a superposition of all 8 roots,
+//                fed a tower of squares whose labels drop out level by level
+//   @v3_inline   the same, with the tower computed inside the evaluator
+//   @v3_control  the same evaluator with the squares computed naively: this
+//                one shares nothing, and is here to show why
+//
+// The idea behind @v3 is Victor Taelin's (post dated 02/12/2026): evaluate
+//
+//     p(x) = even(x^2) + x * odd(x^2)
+//
+// once, on a superposition of every root of unity, and let the runtime's
+// sharing do what the FFT does by hand. We could not retrieve the original
+// code, so the construction below is our own, and the comments say exactly
+// where the sharing comes from. In particular it does NOT come for free from
+// writing `x * x`: see "Why the tower" below.
+//
+// STATUS. `hvm4` is not installed on the machine this was written on, so this
+// file has never been run natively. It is executed by the reference reducer
+// in ic-reduction-compare.mjs, which implements the interaction rules of the
+// HVM4 docs (docs/hvm/interactions/*.md, commit 6defdfc). The syntax follows
+// docs/hvm/syntax.md and uses only: definitions, lambdas, cloned binders
+// (`λ&x`), let (`!x = v;`), static dups (`! &L{a, b} = v;`), superpositions
+// (`&L{a, b}`), constructors, lists, `λ{...}` matches, numbers and + - * %.
+// To try it natively once hvm4 is built:   hvm variant3-taelin-superposition.hvm -s -C8
+//
+// Representation
+// --------------
+// A polynomial with 2^n coefficients is a perfect binary tree, split by the
+// parity of the coefficient index:
+//
+//     #Leaf{c}       the constant c
+//     #Node{e, o}    p(x) = e(x^2) + x * o(x^2)
+//
+// so the coefficients x0..x7 sit at the leaves in bit-reversed order:
+//
+//     #Node{#Node{#Node{x0, x4}, #Node{x2, x6}}, #Node{#Node{x1, x5}, #Node{x3, x7}}}
+//
+// Field arithmetic is machine arithmetic followed by `% 17`. All inputs are
+// in 0..16, so no intermediate value exceeds 16 + 16 * 16 = 272.
+
+// Variant 1: direct evaluation
+// ----------------------------
+// Horner's rule at one point: N multiplications. Eight points: N^2 = 64.
+// Nothing is shared between two roots. Takes the coefficients as a plain list
+// [x0, ..., x7].
+
+@horner = λ{
+  []: λr. 0;
+  <>: λc. λcs. λ&r. ((c + (r * @horner(cs, r))) % 17)
+}
+
+@v1 = λ&cs. [
+  @horner(cs, 1), @horner(cs, 2), @horner(cs, 4), @horner(cs, 8),
+  @horner(cs, 16), @horner(cs, 15), @horner(cs, 13), @horner(cs, 9)
+]
+
+// Variant 2: radix-2 Cooley-Tukey
+// -------------------------------
+// The butterfly network, with the sharing written out by hand: each product
+// t = w^k * O_k is computed once and used for two outputs,
+//
+//     X_k       = E_k + t
+//     X_(k+N/2) = E_k - t
+//
+// (N/2) * log2(N) = 12 multiplications. `tws` holds the twiddles per level.
+// Returns the list [X_0, ..., X_7].
+
+@append = λ{
+  []: λys. ys;
+  <>: λx. λxs. λys. #Con{x, @append(xs, ys)}
+}
+
+// One column of butterflies. Returns #Pair{upper outputs, lower outputs}.
+@zip = λ{
+  []: λos. λws. #Pair{[], []};
+  <>: λ&e. λes. λ{<>: λo. λos. λ{<>: λw. λws.
+    !&t = ((w * o) % 17);
+    λ{#Pair: λus. λls.
+      #Pair{#Con{((e + t) % 17), us}, #Con{(((e + 17) - t) % 17), ls}}
+    }(@zip(es, os, ws))
+  }}
+}
+
+@join = λ{#Pair: λus. λls. @append(us, ls)}
+
+@ct = λ{
+  #Leaf: λc. λtws. [c];
+  #Node: λe. λo. λ{<>: λws. λ&rest.
+    @join(@zip(@ct(e, rest), @ct(o, rest), ws))
+  }
+}
+
+@v2 = λp. @ct(p, [[1, 2, 4, 8], [1, 4], [1]])
+
+// Variant 3: one evaluation over superposed roots
+// -----------------------------------------------
+// The evaluator is the textbook recursion and nothing else. `xs` is the list
+// [x, x^2, x^4, ...]: the point, then its successive squares.
+
+@eval = λ{
+  #Leaf: λc. λxs. c;
+  #Node: λe. λo. λ{<>: λx. λ&ys.
+    ((@eval(e, ys) + (x * @eval(o, ys))) % 17)
+  }
+}
+
+// The roots, superposed. Label A carries the sign, B and C the rest:
+//
+//     x   = &A{r, -r}   with r = &B{&C{1, 2}, &C{4, 8}}     8 values
+//     x^2 = &B{s, -s}   with s = &C{1, 4}                   4 values, no A
+//     x^4 = &C{1, -1}                                       2 values, no B
+//
+// Reading the leaves of x with A as the high bit and C as the low bit gives
+// 1, 2, 4, 8, 16, 15, 13, 9 = w^0 .. w^7. The result is a superposition over
+// the same three labels: the branch that takes side a of A, b of B and c of C
+// is X_k with k = 4a + 2b + c. The labels need not nest in that order in the
+// result (the reference reducer leaves C outermost), so a flat collapse may
+// print the eight numbers in another order.
+//
+// Why the tower. Squaring is two-to-one on the roots: r and -r have the same
+// square. The FFT is fast because it evaluates even(x^2) and odd(x^2) once
+// per pair. Here that shows up as a missing label: x^2 has no A, so the
+// recursive calls on it do work for 4 branches, not 8, and the single
+// multiplication `x * odd(x^2)` fans those 4 results out to 8. One level
+// down, x^4 has no B, and so on: N multiplications per level, log2(N) levels.
+//
+// HVM4 does not find this by itself. Computing `x * x` from x = &A{r, -r}
+// gives &A{r * r, -r * -r}: a superposition of two equal numbers that still
+// carries the label A. No interaction rule merges equal branches, so
+// everything downstream would be done twice. That is @v3_control below. The
+// sharing has to be put in the data: either hand the evaluator the squares
+// with the label already gone (here), or drop it explicitly (@v3_inline).
+
+@roots = [
+  &A{&B{&C{1, 2}, &C{4, 8}}, &B{&C{16, 15}, &C{13, 9}}},
+  &B{&C{1, 4}, &C{16, 13}},
+  &C{1, 16}
+]
+
+@v3 = λp. @eval(p, @roots)
+
+// Variant 3, inline: the tower computed by the evaluator
+// ------------------------------------------------------
+// The same recursion, given only x. Before squaring, each level projects the
+// positive branch out of the sign superposition: `! &A{r, n} = x;` is a dup
+// with the label of the sup it meets, so the two annihilate and r is the
+// plain first branch. Then y = r * r carries no A. The negative branch n is
+// never used, so it is never computed. This costs N/2 extra multiplications
+// at the first level, N/4 per call at the second, for 32 in total: still
+// N log N, and the only thing the program knows about the FFT is which label
+// carries the sign at each level.
+
+@leaf = λ{#Leaf: λc. c}
+
+@eval_c = λ{#Node: λe. λo. λx. ((@leaf(e) + (x * @leaf(o))) % 17)}
+
+@eval_b = λ{#Node: λe. λo. λ&x.
+  ! &B{r, n} = x;
+  !&y = ((r * r) % 17);
+  ((@eval_c(e, y) + (x * @eval_c(o, y))) % 17)
+}
+
+@eval_a = λ{#Node: λe. λo. λ&x.
+  ! &A{r, n} = x;
+  !&y = ((r * r) % 17);
+  ((@eval_b(e, y) + (x * @eval_b(o, y))) % 17)
+}
+
+@v3_inline = λp. @eval_a(p, &A{&B{&C{1, 2}, &C{4, 8}}, &B{&C{16, 15}, &C{13, 9}}})
+
+// Control: superposition without the tower
+// ----------------------------------------
+// The same recursion again, squaring x directly. Every level keeps all three
+// labels, so every multiplication is done for all 8 branches: 80 in total,
+// more than the 64 of plain direct evaluation. Superposition alone is not an
+// FFT.
+
+@eval_sq = λ{
+  #Leaf: λc. λx. c;
+  #Node: λe. λo. λ&x.
+    !&y = ((x * x) % 17);
+    ((@eval_sq(e, y) + (x * @eval_sq(o, y))) % 17)
+}
+
+@v3_control = λp. @eval_sq(p, &A{&B{&C{1, 2}, &C{4, 8}}, &B{&C{16, 15}, &C{13, 9}}})
+
+// The ramp 1..8. Expected, read by label as k = 4a + 2b + c: 2 8 14 6 13 3 12 1.
+@main = @v3(
+  #Node{
+    #Node{#Node{#Leaf{1}, #Leaf{5}}, #Node{#Leaf{3}, #Leaf{7}}},
+    #Node{#Node{#Leaf{2}, #Leaf{6}}, #Node{#Leaf{4}, #Leaf{8}}}
+  }
+)

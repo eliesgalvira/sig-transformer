@@ -1,0 +1,4749 @@
+{
+  "$schema": "./ntt8-mod17.manifest.schema.json",
+  "schema_version": "1.0.0",
+  "artifact": "ntt8-mod17",
+  "title": "Exact length-8 number-theoretic transform over Z_17: direct DFT = radix-2 NTT",
+  "generated_by": "experiments/bend2-ntt/verify-and-export.mjs",
+  "compiler": {
+    "name": "bend",
+    "version": "2.0.39",
+    "language": "Bend 2",
+    "runtime": "BendRT",
+    "repository": "https://github.com/bendlang/bend",
+    "license": "Apache-2.0"
+  },
+  "verification": {
+    "status": "passed",
+    "check_only": {
+      "command": "bend PROOF.bend --check-only",
+      "status": "passed",
+      "meaning": "Bend's checker accepts every law in the file and its imports; none is open."
+    },
+    "verdict": {
+      "command": "bend PROOF.bend --verdict",
+      "kernel": "BendTT, the kernel in bend2/bendtt.lean, built with Lean 4.34.0",
+      "status": "passed",
+      "meaning": "A second check by a small kernel that has a soundness proof in Lean. It passes only if every def outside Base is a valid proof and none relies on @unsafe or foreign code."
+    },
+    "controls": [
+      {
+        "id": "open-claims",
+        "description": "LAWS.bend checked alone, with no proofs: every law is an open claim.",
+        "expected": "rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "false-root",
+        "description": "The size-8 theorem instantiated at w = 4, with the hypothesis 4^4 = 16 claimed to hold by computation.",
+        "expected": "rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "mutated-butterfly",
+        "description": "The code with two twiddle products swapped in bfly8; the proofs are unchanged.",
+        "expected": "rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "false-disequality",
+        "description": "The valid root claimed to fail the hypothesis: 2^4 != 16, with the proof used for w = 4.",
+        "expected": "rejected",
+        "result": "rejected"
+      }
+    ],
+    "sources": [
+      {
+        "file": "ntt8_mod17.bend",
+        "role": "code",
+        "description": "The field, the vectors, the direct DFT and the radix-2 NTT. The only file compiled to JavaScript.",
+        "sha256": "810f1bf83ff983548bc2fbd8c5e9e078b7ce7c9af4ef6993773849be38b77672"
+      },
+      {
+        "file": "LAWS.bend",
+        "role": "laws",
+        "description": "The claims, stated and left open.",
+        "sha256": "8c707f02533486d8862e54a78866029c1e79bf8f9e8841bb93ae98b80bb676ac"
+      },
+      {
+        "file": "FIELD.bend",
+        "role": "lemmas",
+        "description": "Arithmetic lemmas: the naturals, reduction modulo 17, field laws.",
+        "sha256": "73723e647a4f28a4d99d4351653e339f3dd92cc5980332e53293e6ca1c45a286"
+      },
+      {
+        "file": "PROOF.bend",
+        "role": "proofs",
+        "description": "Proofs of the laws. Checking this file is the gate.",
+        "sha256": "cfcdfd7d969bcbce8ea0ac79c91d55cddc1825c5b9f3e12461374a5330a4e698"
+      }
+    ]
+  },
+  "field": {
+    "p": 17,
+    "n": 8,
+    "omega": 2,
+    "omega_inverse": 9,
+    "n_inverse": 15,
+    "omega_powers": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      15,
+      13,
+      9
+    ],
+    "omega_order": 8,
+    "valid_roots": [
+      2,
+      8,
+      9,
+      15
+    ],
+    "facts": [
+      {
+        "statement": "omega^N = 1",
+        "value": 1,
+        "holds": true
+      },
+      {
+        "statement": "omega^(N/2) = -1",
+        "value": 16,
+        "holds": true
+      },
+      {
+        "statement": "omega * omega^-1 = 1",
+        "value": 1,
+        "holds": true
+      },
+      {
+        "statement": "N * N^-1 = 1",
+        "value": 1,
+        "holds": true
+      }
+    ],
+    "representation": "A field element is a Bend Nat read modulo 17. Every operation returns the representative in 0..16, so the laws hold for every Nat, reduced or not."
+  },
+  "theorems": {
+    "headline": [
+      {
+        "id": "LAWS/dft2w_eq_ntt2",
+        "name": "dft2w_eq_ntt2",
+        "file": "LAWS.bend",
+        "line": 27,
+        "group": "Equivalence: direct DFT = radix-2 NTT",
+        "description": "N = 2: the single butterfly computes the direct transform.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "affine",
+            "type": "{N.F.pow(w, 1n) == 16n : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V2",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, 1n) == 16n : Nat}"
+        ],
+        "statement": "{N.dft2w(w, v) == N.ntt2(v) : N.V2}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.dft2w_eq_ntt2",
+          "line": 239
+        },
+        "by_induction": false,
+        "depends_on": [
+          "PROOF/split2",
+          "FIELD/add_mul_one"
+        ],
+        "title": "Size 2: one butterfly is the direct transform",
+        "reading": "For every w with w^1 = -1 and every (a, b): DFT_2(a, b) = (a + b, a - b).",
+        "assumptions_reading": [
+          "w^1 = 16 (mod 17), i.e. w = -1"
+        ]
+      },
+      {
+        "id": "LAWS/dft4w_eq_ntt4w",
+        "name": "dft4w_eq_ntt4w",
+        "file": "LAWS.bend",
+        "line": 34,
+        "group": "Equivalence: direct DFT = radix-2 NTT",
+        "description": "N = 4: for every root with w^2 = -1 and every vector.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "reusable",
+            "type": "{N.F.pow(w, 2n) == 16n : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V4",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, 2n) == 16n : Nat}"
+        ],
+        "statement": "{N.dft4w(w, v) == N.ntt4w(w, v) : N.V4}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.dft4w_eq_ntt4w",
+          "line": 249
+        },
+        "by_induction": false,
+        "depends_on": [
+          "LAWS/dft2w_eq_ntt2",
+          "FIELD/root_sq",
+          "PROOF/V4.ext",
+          "PROOF/butterfly4_upper",
+          "PROOF/butterfly4_lower"
+        ],
+        "title": "Size 4: direct DFT = radix-2 NTT",
+        "reading": "For every w with w^2 = -1 and every x in Z_17^4: X_k = sum_j x_j w^(jk) equals the output of two size-2 transforms followed by two butterflies.",
+        "assumptions_reading": [
+          "w^2 = 16 (mod 17), i.e. w is a primitive 4th root of unity"
+        ]
+      },
+      {
+        "id": "LAWS/dft8w_eq_ntt8w",
+        "name": "dft8w_eq_ntt8w",
+        "file": "LAWS.bend",
+        "line": 41,
+        "group": "Equivalence: direct DFT = radix-2 NTT",
+        "description": "N = 8: for every root with w^4 = -1 and every vector.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "reusable",
+            "type": "{N.F.pow(w, 4n) == 16n : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V8",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, 4n) == 16n : Nat}"
+        ],
+        "statement": "{N.dft8w(w, v) == N.ntt8w(w, v) : N.V8}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.dft8w_eq_ntt8w",
+          "line": 261
+        },
+        "by_induction": false,
+        "depends_on": [
+          "LAWS/dft4w_eq_ntt4w",
+          "FIELD/root_sq",
+          "PROOF/V8.ext",
+          "PROOF/butterfly8_upper",
+          "PROOF/butterfly8_lower"
+        ],
+        "title": "Size 8: direct DFT = radix-2 NTT, for every valid root",
+        "reading": "For every w with w^4 = -1 and every x in Z_17^8: X_k = sum_j x_j w^(jk) equals the output of the three-stage butterfly network.",
+        "assumptions_reading": [
+          "w^4 = 16 (mod 17), i.e. w is a primitive 8th root of unity (w in {2, 8, 9, 15})"
+        ]
+      },
+      {
+        "id": "LAWS/dft8_eq_ntt8",
+        "name": "dft8_eq_ntt8",
+        "file": "LAWS.bend",
+        "line": 49,
+        "group": "Equivalence: direct DFT = radix-2 NTT",
+        "description": "The pilot theorem: with w = 2, the O(N^2) specification and the O(N log N) butterfly network agree on every length-8 vector.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V8",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.dft8(v) == N.ntt8(v) : N.V8}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.dft8_eq_ntt8",
+          "line": 277
+        },
+        "by_induction": false,
+        "depends_on": [
+          "LAWS/dft8w_eq_ntt8w"
+        ],
+        "title": "The pilot theorem: dft8 = ntt8",
+        "reading": "For every x in Z_17^8, with w = 2: the direct O(N^2) DFT and the recursive radix-2 Cooley-Tukey NTT return the same vector.",
+        "assumptions_reading": []
+      },
+      {
+        "id": "LAWS/bad_root_half_turn",
+        "name": "bad_root_half_turn",
+        "file": "LAWS.bend",
+        "line": 58,
+        "group": "An invalid root: w = 4",
+        "description": "The hypothesis of dft8w_eq_ntt8w is false for w = 4: 4^4 = 1, not -1.",
+        "binders": [],
+        "assumptions": [],
+        "statement": "{N.F.pow(4n, 4n) != 16n : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.bad_root_half_turn",
+          "line": 304
+        },
+        "by_induction": false,
+        "depends_on": [],
+        "title": "Invalid root: the hypothesis fails for w = 4",
+        "reading": "4^4 is not -1 modulo 17 (it is 1).",
+        "assumptions_reading": []
+      },
+      {
+        "id": "LAWS/bad_root_counterexample",
+        "name": "bad_root_counterexample",
+        "file": "LAWS.bend",
+        "line": 63,
+        "group": "An invalid root: w = 4",
+        "description": "Without the hypothesis the conclusion fails too: there is a vector on which the butterfly network run with w = 4 disagrees with the direct sum.",
+        "binders": [
+          {
+            "quantifier": "exists",
+            "name": "v",
+            "quantity": "affine",
+            "type": "N.V8",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.dft8w(4n, v) != N.ntt8w(4n, v) : N.V8}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.bad_root_counterexample",
+          "line": 311
+        },
+        "by_induction": false,
+        "depends_on": [],
+        "title": "Invalid root: the network disagrees with the direct sum",
+        "reading": "There is an x in Z_17^8 on which the butterfly network run with w = 4 differs from sum_j x_j 4^(jk).",
+        "assumptions_reading": []
+      },
+      {
+        "id": "LAWS/bad_root_not_injective",
+        "name": "bad_root_not_injective",
+        "file": "LAWS.bend",
+        "line": 69,
+        "group": "An invalid root: w = 4",
+        "description": "The direct transform with w = 4 is not even invertible: two different vectors have the same spectrum.",
+        "binders": [
+          {
+            "quantifier": "exists",
+            "name": "u",
+            "quantity": "affine",
+            "type": "N.V8",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "exists",
+            "name": "v",
+            "quantity": "affine",
+            "type": "N.V8",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{u != v : N.V8} & {N.dft8w(4n, u) == N.dft8w(4n, v) : N.V8}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "Laws.bad_root_not_injective",
+          "line": 318
+        },
+        "by_induction": false,
+        "depends_on": [],
+        "title": "Invalid root: the transform is not invertible",
+        "reading": "There are u != v in Z_17^8 with the same direct transform for w = 4.",
+        "assumptions_reading": []
+      }
+    ],
+    "lemmas": [
+      {
+        "id": "FIELD/Nat.add_zero_r",
+        "name": "Nat.add_zero_r",
+        "file": "FIELD.bend",
+        "line": 23,
+        "group": "Natural numbers",
+        "description": "a + 0 = a",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(a, 0n) == a : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.add_zero_r",
+          "line": 27
+        },
+        "by_induction": true,
+        "depends_on": []
+      },
+      {
+        "id": "FIELD/Nat.add_succ_r",
+        "name": "Nat.add_succ_r",
+        "file": "FIELD.bend",
+        "line": 36,
+        "group": "Natural numbers",
+        "description": "1 + (a + b) = a + (1 + b)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{1n+Nat.add(a, b) == Nat.add(a, 1n+b) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.add_succ_r",
+          "line": 41
+        },
+        "by_induction": true,
+        "depends_on": []
+      },
+      {
+        "id": "FIELD/Nat.add_comm",
+        "name": "Nat.add_comm",
+        "file": "FIELD.bend",
+        "line": 50,
+        "group": "Natural numbers",
+        "description": "a + b = b + a",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(a, b) == Nat.add(b, a) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.add_comm",
+          "line": 55
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.add_zero_r",
+          "FIELD/Nat.add_succ_r"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.add_assoc",
+        "name": "Nat.add_assoc",
+        "file": "FIELD.bend",
+        "line": 66,
+        "group": "Natural numbers",
+        "description": "(a + b) + c = a + (b + c)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(Nat.add(a, b), c) == Nat.add(a, Nat.add(b, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.add_assoc",
+          "line": 72
+        },
+        "by_induction": true,
+        "depends_on": []
+      },
+      {
+        "id": "FIELD/Nat.add_left_comm",
+        "name": "Nat.add_left_comm",
+        "file": "FIELD.bend",
+        "line": 81,
+        "group": "Natural numbers",
+        "description": "a + (b + c) = b + (a + c)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(a, Nat.add(b, c)) == Nat.add(b, Nat.add(a, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.add_left_comm",
+          "line": 87
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.add_succ_r"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_one_r",
+        "name": "Nat.mul_one_r",
+        "file": "FIELD.bend",
+        "line": 97,
+        "group": "Natural numbers",
+        "description": "a * 1 = a",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{a == Nat.mul(a, 1n) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_one_r",
+          "line": 101
+        },
+        "by_induction": true,
+        "depends_on": []
+      },
+      {
+        "id": "FIELD/Nat.mul_zero_r",
+        "name": "Nat.mul_zero_r",
+        "file": "FIELD.bend",
+        "line": 110,
+        "group": "Natural numbers",
+        "description": "0 = a * 0",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{0n == Nat.mul(a, 0n) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_zero_r",
+          "line": 114
+        },
+        "by_induction": true,
+        "depends_on": []
+      },
+      {
+        "id": "FIELD/Nat.mul_succ_r",
+        "name": "Nat.mul_succ_r",
+        "file": "FIELD.bend",
+        "line": 122,
+        "group": "Natural numbers",
+        "description": "a * (1 + b) = a + a * b",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(a, Nat.mul(a, b)) == Nat.mul(a, 1n+b) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_succ_r",
+          "line": 127
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.add_left_comm"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_comm",
+        "name": "Nat.mul_comm",
+        "file": "FIELD.bend",
+        "line": 137,
+        "group": "Natural numbers",
+        "description": "a * b = b * a",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.mul(a, b) == Nat.mul(b, a) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_comm",
+          "line": 142
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.mul_zero_r",
+          "FIELD/Nat.mul_succ_r"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_distrib_r",
+        "name": "Nat.mul_distrib_r",
+        "file": "FIELD.bend",
+        "line": 152,
+        "group": "Natural numbers",
+        "description": "a * c + b * c = (a + b) * c",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(Nat.mul(a, c), Nat.mul(b, c)) == Nat.mul(Nat.add(a, b), c) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_distrib_r",
+          "line": 158
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.add_assoc"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_distrib_l",
+        "name": "Nat.mul_distrib_l",
+        "file": "FIELD.bend",
+        "line": 167,
+        "group": "Natural numbers",
+        "description": "a * b + a * c = a * (b + c)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.add(Nat.mul(a, b), Nat.mul(a, c)) == Nat.mul(a, Nat.add(b, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_distrib_l",
+          "line": 173
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.mul_comm",
+          "FIELD/Nat.mul_distrib_r"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_assoc",
+        "name": "Nat.mul_assoc",
+        "file": "FIELD.bend",
+        "line": 181,
+        "group": "Natural numbers",
+        "description": "(a * b) * c = a * (b * c)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.mul(Nat.mul(a, b), c) == Nat.mul(a, Nat.mul(b, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_assoc",
+          "line": 187
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.mul_distrib_r"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_left_comm",
+        "name": "Nat.mul_left_comm",
+        "file": "FIELD.bend",
+        "line": 197,
+        "group": "Natural numbers",
+        "description": "a * (b * c) = b * (a * c)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.mul(a, Nat.mul(b, c)) == Nat.mul(b, Nat.mul(a, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_left_comm",
+          "line": 203
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.mul_assoc",
+          "FIELD/Nat.mul_comm"
+        ]
+      },
+      {
+        "id": "FIELD/Nat.mul_medial",
+        "name": "Nat.mul_medial",
+        "file": "FIELD.bend",
+        "line": 210,
+        "group": "Natural numbers",
+        "description": "(a * c) * (b * d) = (a * b) * (c * d)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "d",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{Nat.mul(Nat.mul(a, c), Nat.mul(b, d)) == Nat.mul(Nat.mul(a, b), Nat.mul(c, d)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "Nat.mul_medial",
+          "line": 217
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.mul_assoc",
+          "FIELD/Nat.mul_left_comm"
+        ]
+      },
+      {
+        "id": "FIELD/mod_add_l",
+        "name": "mod_add_l",
+        "file": "FIELD.bend",
+        "line": 227,
+        "group": "Reduction modulo 17",
+        "description": "mod(a + b) = mod(mod(a) + b): a sum may be reduced before or after. Induction in steps of 17; the seventeen base cases compute.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(Nat.add(a, b)) == N.F.mod(Nat.add(N.F.mod(a), b)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mod_add_l",
+          "line": 232
+        },
+        "by_induction": true,
+        "depends_on": []
+      },
+      {
+        "id": "FIELD/mod_add_r",
+        "name": "mod_add_r",
+        "file": "FIELD.bend",
+        "line": 272,
+        "group": "Reduction modulo 17",
+        "description": "mod(a + b) = mod(a + mod(b))",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(Nat.add(a, b)) == N.F.mod(Nat.add(a, N.F.mod(b))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mod_add_r",
+          "line": 277
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.add_comm",
+          "FIELD/mod_add_l"
+        ]
+      },
+      {
+        "id": "FIELD/mod_mod",
+        "name": "mod_mod",
+        "file": "FIELD.bend",
+        "line": 284,
+        "group": "Reduction modulo 17",
+        "description": "Reducing twice is reducing once.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(N.F.mod(a)) == N.F.mod(a) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mod_mod",
+          "line": 288
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.add_zero_r",
+          "FIELD/mod_add_l"
+        ]
+      },
+      {
+        "id": "FIELD/mod_mul_r",
+        "name": "mod_mul_r",
+        "file": "FIELD.bend",
+        "line": 294,
+        "group": "Reduction modulo 17",
+        "description": "mod(a * b) = mod(a * mod(b)), by induction on a.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(Nat.mul(a, b)) == N.F.mod(Nat.mul(a, N.F.mod(b))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mod_mul_r",
+          "line": 299
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/mod_add_l",
+          "FIELD/mod_add_r"
+        ]
+      },
+      {
+        "id": "FIELD/mod_mul_l",
+        "name": "mod_mul_l",
+        "file": "FIELD.bend",
+        "line": 310,
+        "group": "Reduction modulo 17",
+        "description": "mod(a * b) = mod(mod(a) * b)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(Nat.mul(a, b)) == N.F.mod(Nat.mul(N.F.mod(a), b)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mod_mul_l",
+          "line": 315
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.mul_comm",
+          "FIELD/mod_mul_r"
+        ]
+      },
+      {
+        "id": "FIELD/add_assoc",
+        "name": "add_assoc",
+        "file": "FIELD.bend",
+        "line": 325,
+        "group": "Field laws of Z_17",
+        "description": "(a + b) + c = a + (b + c) in Z_17",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(N.F.add(a, b), c) == N.F.add(a, N.F.add(b, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "add_assoc",
+          "line": 331
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_add_l",
+          "FIELD/mod_add_r",
+          "FIELD/Nat.add_assoc"
+        ]
+      },
+      {
+        "id": "FIELD/add_left_comm",
+        "name": "add_left_comm",
+        "file": "FIELD.bend",
+        "line": 338,
+        "group": "Field laws of Z_17",
+        "description": "a + (b + c) = b + (a + c) in Z_17",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(a, N.F.add(b, c)) == N.F.add(b, N.F.add(a, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "add_left_comm",
+          "line": 344
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_add_r",
+          "FIELD/Nat.add_left_comm"
+        ]
+      },
+      {
+        "id": "FIELD/add_mul_one",
+        "name": "add_mul_one",
+        "file": "FIELD.bend",
+        "line": 351,
+        "group": "Field laws of Z_17",
+        "description": "a + 1 * b = a + b",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(a, N.F.mul(1n, b)) == N.F.add(a, b) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "add_mul_one",
+          "line": 356
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.add_zero_r",
+          "FIELD/mod_add_r"
+        ]
+      },
+      {
+        "id": "FIELD/mul_assoc",
+        "name": "mul_assoc",
+        "file": "FIELD.bend",
+        "line": 361,
+        "group": "Field laws of Z_17",
+        "description": "(a * b) * c = a * (b * c) in Z_17",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mul(N.F.mul(a, b), c) == N.F.mul(a, N.F.mul(b, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mul_assoc",
+          "line": 367
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_mul_l",
+          "FIELD/mod_mul_r",
+          "FIELD/Nat.mul_assoc"
+        ]
+      },
+      {
+        "id": "FIELD/mul_left_comm",
+        "name": "mul_left_comm",
+        "file": "FIELD.bend",
+        "line": 374,
+        "group": "Field laws of Z_17",
+        "description": "a * (b * c) = b * (a * c) in Z_17",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mul(a, N.F.mul(b, c)) == N.F.mul(b, N.F.mul(a, c)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mul_left_comm",
+          "line": 380
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_mul_r",
+          "FIELD/Nat.mul_left_comm"
+        ]
+      },
+      {
+        "id": "FIELD/mul_medial",
+        "name": "mul_medial",
+        "file": "FIELD.bend",
+        "line": 387,
+        "group": "Field laws of Z_17",
+        "description": "(a * c) * (b * d) = (a * b) * (c * d)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "c",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "d",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mul(N.F.mul(a, c), N.F.mul(b, d)) == N.F.mul(N.F.mul(a, b), N.F.mul(c, d)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mul_medial",
+          "line": 394
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_mul_l",
+          "FIELD/mod_mul_r",
+          "FIELD/Nat.mul_medial"
+        ]
+      },
+      {
+        "id": "FIELD/mul_distrib_l",
+        "name": "mul_distrib_l",
+        "file": "FIELD.bend",
+        "line": 403,
+        "group": "Field laws of Z_17",
+        "description": "y * (a + b) = y * a + y * b, stated in the direction that expands.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(N.F.mul(y, a), N.F.mul(y, b)) == N.F.mul(y, N.F.add(a, b)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mul_distrib_l",
+          "line": 409
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_add_l",
+          "FIELD/mod_add_r",
+          "FIELD/mod_mul_r",
+          "FIELD/Nat.mul_distrib_l"
+        ]
+      },
+      {
+        "id": "FIELD/mul_one_l",
+        "name": "mul_one_l",
+        "file": "FIELD.bend",
+        "line": 417,
+        "group": "Field laws of Z_17",
+        "description": "1 * a = a (mod 17)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(a) == N.F.mul(1n, a) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "mul_one_l",
+          "line": 421
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/Nat.add_zero_r"
+        ]
+      },
+      {
+        "id": "FIELD/neg_sq",
+        "name": "neg_sq",
+        "file": "FIELD.bend",
+        "line": 427,
+        "group": "Field laws of Z_17",
+        "description": "(-y)^2 = y^2: squaring forgets the sign. This is what lets one half-size transform serve two outputs.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mul(N.F.neg(y), N.F.neg(y)) == N.F.mul(y, y) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "neg_sq",
+          "line": 431
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mul_medial",
+          "FIELD/mul_one_l",
+          "FIELD/mod_mod"
+        ]
+      },
+      {
+        "id": "FIELD/pow_sq",
+        "name": "pow_sq",
+        "file": "FIELD.bend",
+        "line": 440,
+        "group": "Powers and roots of unity",
+        "description": "y^(2n) = (y^2)^n",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "n",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.pow(y, Nat.double(n)) == N.F.pow(N.F.mul(y, y), n) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "pow_sq",
+          "line": 445
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/mul_assoc"
+        ]
+      },
+      {
+        "id": "FIELD/pow_mul_sq",
+        "name": "pow_mul_sq",
+        "file": "FIELD.bend",
+        "line": 455,
+        "group": "Powers and roots of unity",
+        "description": "(w^k)^2 = (w^2)^k",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mul(N.F.pow(w, k), N.F.pow(w, k)) == N.F.pow(N.F.mul(w, w), k) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "pow_mul_sq",
+          "line": 460
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/mul_medial"
+        ]
+      },
+      {
+        "id": "FIELD/pow_canon",
+        "name": "pow_canon",
+        "file": "FIELD.bend",
+        "line": 470,
+        "group": "Powers and roots of unity",
+        "description": "A power is already reduced: mod(w^k) = w^k.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mod(N.F.pow(w, k)) == N.F.pow(w, k) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "pow_canon",
+          "line": 475
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_mod"
+        ]
+      },
+      {
+        "id": "FIELD/pow_add",
+        "name": "pow_add",
+        "file": "FIELD.bend",
+        "line": 483,
+        "group": "Powers and roots of unity",
+        "description": "w^m * w^k = w^(k + m)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "m",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.mul(N.F.pow(w, m), N.F.pow(w, k)) == N.F.pow(w, Nat.add(k, m)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "pow_add",
+          "line": 489
+        },
+        "by_induction": true,
+        "depends_on": [
+          "FIELD/Nat.mul_one_r",
+          "FIELD/pow_canon",
+          "FIELD/mul_left_comm"
+        ]
+      },
+      {
+        "id": "FIELD/pow_half_turn",
+        "name": "pow_half_turn",
+        "file": "FIELD.bend",
+        "line": 499,
+        "group": "Powers and roots of unity",
+        "description": "A half turn is a sign flip: if w^half = -1 then w^(k + half) = -(w^k).",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "half",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "affine",
+            "type": "{N.F.pow(w, half) == 16n : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, half) == 16n : Nat}"
+        ],
+        "statement": "{N.F.neg(N.F.pow(w, k)) == N.F.pow(w, Nat.add(k, half)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "pow_half_turn",
+          "line": 506
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_add"
+        ]
+      },
+      {
+        "id": "FIELD/root_sq",
+        "name": "root_sq",
+        "file": "FIELD.bend",
+        "line": 512,
+        "group": "Powers and roots of unity",
+        "description": "If w^(2 * half) = -1 then (w^2)^half = -1: the hypothesis passes down.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "half",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "affine",
+            "type": "{N.F.pow(w, Nat.double(half)) == 16n : Nat}",
+            "is_hypothesis": true
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, Nat.double(half)) == 16n : Nat}"
+        ],
+        "statement": "{N.F.pow(N.F.mul(w, w), half) == 16n : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "root_sq",
+          "line": 518
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_sq"
+        ]
+      },
+      {
+        "id": "FIELD/interleave",
+        "name": "interleave",
+        "file": "FIELD.bend",
+        "line": 526,
+        "group": "Reordering sums",
+        "description": "a + (b + (x + y)) = (a + x) + (b + y)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "x",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(a, N.F.add(b, N.F.add(x, y))) == N.F.add(N.F.add(a, x), N.F.add(b, y)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "interleave",
+          "line": 533
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/add_left_comm",
+          "FIELD/add_assoc"
+        ]
+      },
+      {
+        "id": "FIELD/shuffle4",
+        "name": "shuffle4",
+        "file": "FIELD.bend",
+        "line": 539,
+        "group": "Reordering sums",
+        "description": "t0 + t1 + t2 + t3 = (t0 + t2) + (t1 + t3)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "t0",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t1",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t2",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t3",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(t0, N.F.add(t1, N.F.add(t2, t3))) == N.F.add(N.F.add(t0, t2), N.F.add(t1, t3)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "shuffle4",
+          "line": 546
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/interleave"
+        ]
+      },
+      {
+        "id": "FIELD/shuffle8",
+        "name": "shuffle8",
+        "file": "FIELD.bend",
+        "line": 550,
+        "group": "Reordering sums",
+        "description": "t0 + t1 + ... + t7 = (t0 + t2 + t4 + t6) + (t1 + t3 + t5 + t7)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "t0",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t1",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t2",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t3",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t4",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t5",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t6",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "t7",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.F.add(t0, N.F.add(t1, N.F.add(t2, N.F.add(t3, N.F.add(t4, N.F.add(t5, N.F.add(t6, t7))))))) == N.F.add(N.F.add(t0, N.F.add(t2, N.F.add(t4, t6))), N.F.add(t1, N.F.add(t3, N.F.add(t5, t7)))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "FIELD.bend",
+          "def": "shuffle8",
+          "line": 562
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/interleave"
+        ]
+      },
+      {
+        "id": "PROOF/split2",
+        "name": "split2",
+        "file": "PROOF.bend",
+        "line": 31,
+        "group": "The even/odd split: P(y) = E(y^2) + y * O(y^2)",
+        "description": "A size-2 polynomial: P(y) = a + y * b.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P2.eval(N.V2{a, b}, y) == N.F.add(a, N.F.mul(y, b)) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "split2",
+          "line": 37
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mod_add_l",
+          "FIELD/Nat.mul_one_r",
+          "FIELD/mod_mul_r",
+          "FIELD/Nat.mul_comm"
+        ]
+      },
+      {
+        "id": "PROOF/split4",
+        "name": "split4",
+        "file": "PROOF.bend",
+        "line": 46,
+        "group": "The even/odd split: P(y) = E(y^2) + y * O(y^2)",
+        "description": "P(y) = (x0 + x2 y^2) + y (x1 + x3 y^2)",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V4",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P4.eval(v, y) == N.F.add(N.P2.eval(N.V4.evens(v), N.F.mul(y, y)), N.F.mul(y, N.P2.eval(N.V4.odds(v), N.F.mul(y, y)))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "split4",
+          "line": 51
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_sq",
+          "FIELD/mul_distrib_l",
+          "FIELD/mul_left_comm",
+          "FIELD/shuffle4"
+        ]
+      },
+      {
+        "id": "PROOF/split8",
+        "name": "split8",
+        "file": "PROOF.bend",
+        "line": 61,
+        "group": "The even/odd split: P(y) = E(y^2) + y * O(y^2)",
+        "description": "The same split one size up.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V8",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P8.eval(v, y) == N.F.add(N.P4.eval(N.V8.evens(v), N.F.mul(y, y)), N.F.mul(y, N.P4.eval(N.V8.odds(v), N.F.mul(y, y)))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "split8",
+          "line": 66
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_sq",
+          "FIELD/mul_distrib_l",
+          "FIELD/mul_left_comm",
+          "FIELD/shuffle8"
+        ]
+      },
+      {
+        "id": "PROOF/split4_neg",
+        "name": "split4_neg",
+        "file": "PROOF.bend",
+        "line": 82,
+        "group": "The even/odd split: P(y) = E(y^2) + y * O(y^2)",
+        "description": "The lower butterfly output: P(-y) = E(y^2) - y * O(y^2).",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V4",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P4.eval(v, N.F.neg(y)) == N.F.sub(N.P2.eval(N.V4.evens(v), N.F.mul(y, y)), N.F.mul(y, N.P2.eval(N.V4.odds(v), N.F.mul(y, y)))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "split4_neg",
+          "line": 87
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mul_assoc",
+          "FIELD/neg_sq",
+          "PROOF/split4"
+        ]
+      },
+      {
+        "id": "PROOF/split8_neg",
+        "name": "split8_neg",
+        "file": "PROOF.bend",
+        "line": 93,
+        "group": "The even/odd split: P(y) = E(y^2) + y * O(y^2)",
+        "description": "The lower butterfly output: P(-y) = E(y^2) - y * O(y^2).",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V8",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "y",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P8.eval(v, N.F.neg(y)) == N.F.sub(N.P4.eval(N.V8.evens(v), N.F.mul(y, y)), N.F.mul(y, N.P4.eval(N.V8.odds(v), N.F.mul(y, y)))) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "split8_neg",
+          "line": 98
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/mul_assoc",
+          "FIELD/neg_sq",
+          "PROOF/split8"
+        ]
+      },
+      {
+        "id": "PROOF/butterfly4_upper",
+        "name": "butterfly4_upper",
+        "file": "PROOF.bend",
+        "line": 123,
+        "group": "Butterflies",
+        "description": "Butterfly k, upper output: X_k = E_k + w^k * O_k.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V4",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P4.eval(v, N.F.pow(w, k)) == Upper4(w, v, k) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "butterfly4_upper",
+          "line": 129
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_mul_sq",
+          "PROOF/split4"
+        ]
+      },
+      {
+        "id": "PROOF/butterfly4_lower",
+        "name": "butterfly4_lower",
+        "file": "PROOF.bend",
+        "line": 134,
+        "group": "Butterflies",
+        "description": "Butterfly k, lower output: X_(k + 2) = E_k - w^k * O_k, given w^2 = -1.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "affine",
+            "type": "{N.F.pow(w, 2n) == 16n : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V4",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, 2n) == 16n : Nat}"
+        ],
+        "statement": "{N.P4.eval(v, N.F.pow(w, Nat.add(k, 2n))) == Lower4(w, v, k) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "butterfly4_lower",
+          "line": 141
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_half_turn",
+          "FIELD/pow_mul_sq",
+          "PROOF/split4_neg"
+        ]
+      },
+      {
+        "id": "PROOF/butterfly8_upper",
+        "name": "butterfly8_upper",
+        "file": "PROOF.bend",
+        "line": 147,
+        "group": "Butterflies",
+        "description": "Butterfly k, upper output: X_k = E_k + w^k * O_k.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V8",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [],
+        "statement": "{N.P8.eval(v, N.F.pow(w, k)) == Upper8(w, v, k) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "butterfly8_upper",
+          "line": 153
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_mul_sq",
+          "PROOF/split8"
+        ]
+      },
+      {
+        "id": "PROOF/butterfly8_lower",
+        "name": "butterfly8_lower",
+        "file": "PROOF.bend",
+        "line": 158,
+        "group": "Butterflies",
+        "description": "Butterfly k, lower output: X_(k + 4) = E_k - w^k * O_k, given w^4 = -1.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "w",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "h",
+            "quantity": "affine",
+            "type": "{N.F.pow(w, 4n) == 16n : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "v",
+            "quantity": "reusable",
+            "type": "N.V8",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "k",
+            "quantity": "reusable",
+            "type": "Nat",
+            "is_hypothesis": false
+          }
+        ],
+        "assumptions": [
+          "{N.F.pow(w, 4n) == 16n : Nat}"
+        ],
+        "statement": "{N.P8.eval(v, N.F.pow(w, Nat.add(k, 4n))) == Lower8(w, v, k) : Nat}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "butterfly8_lower",
+          "line": 165
+        },
+        "by_induction": false,
+        "depends_on": [
+          "FIELD/pow_half_turn",
+          "FIELD/pow_mul_sq",
+          "PROOF/split8_neg"
+        ]
+      },
+      {
+        "id": "PROOF/V4.ext",
+        "name": "V4.ext",
+        "file": "PROOF.bend",
+        "line": 174,
+        "group": "Vector extensionality",
+        "description": "Two vectors are equal when their entries are.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a0",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a1",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a2",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a3",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b0",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b1",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b2",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b3",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "e0",
+            "quantity": "affine",
+            "type": "{a0 == b0 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e1",
+            "quantity": "affine",
+            "type": "{a1 == b1 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e2",
+            "quantity": "affine",
+            "type": "{a2 == b2 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e3",
+            "quantity": "affine",
+            "type": "{a3 == b3 : Nat}",
+            "is_hypothesis": true
+          }
+        ],
+        "assumptions": [
+          "{a0 == b0 : Nat}",
+          "{a1 == b1 : Nat}",
+          "{a2 == b2 : Nat}",
+          "{a3 == b3 : Nat}"
+        ],
+        "statement": "{N.V4{a0, a1, a2, a3} == N.V4{b0, b1, b2, b3} : N.V4}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "V4.ext",
+          "line": 189
+        },
+        "by_induction": false,
+        "depends_on": []
+      },
+      {
+        "id": "PROOF/V8.ext",
+        "name": "V8.ext",
+        "file": "PROOF.bend",
+        "line": 197,
+        "group": "Vector extensionality",
+        "description": "Two vectors are equal when their entries are.",
+        "binders": [
+          {
+            "quantifier": "forall",
+            "name": "a0",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a1",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a2",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a3",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a4",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a5",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a6",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "a7",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b0",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b1",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b2",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b3",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b4",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b5",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b6",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "b7",
+            "quantity": "erased",
+            "type": "Nat",
+            "is_hypothesis": false
+          },
+          {
+            "quantifier": "forall",
+            "name": "e0",
+            "quantity": "affine",
+            "type": "{a0 == b0 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e1",
+            "quantity": "affine",
+            "type": "{a1 == b1 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e2",
+            "quantity": "affine",
+            "type": "{a2 == b2 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e3",
+            "quantity": "affine",
+            "type": "{a3 == b3 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e4",
+            "quantity": "affine",
+            "type": "{a4 == b4 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e5",
+            "quantity": "affine",
+            "type": "{a5 == b5 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e6",
+            "quantity": "affine",
+            "type": "{a6 == b6 : Nat}",
+            "is_hypothesis": true
+          },
+          {
+            "quantifier": "forall",
+            "name": "e7",
+            "quantity": "affine",
+            "type": "{a7 == b7 : Nat}",
+            "is_hypothesis": true
+          }
+        ],
+        "assumptions": [
+          "{a0 == b0 : Nat}",
+          "{a1 == b1 : Nat}",
+          "{a2 == b2 : Nat}",
+          "{a3 == b3 : Nat}",
+          "{a4 == b4 : Nat}",
+          "{a5 == b5 : Nat}",
+          "{a6 == b6 : Nat}",
+          "{a7 == b7 : Nat}"
+        ],
+        "statement": "{N.V8{a0, a1, a2, a3, a4, a5, a6, a7} == N.V8{b0, b1, b2, b3, b4, b5, b6, b7} : N.V8}",
+        "status": "proved",
+        "proof": {
+          "file": "PROOF.bend",
+          "def": "V8.ext",
+          "line": 224
+        },
+        "by_induction": false,
+        "depends_on": []
+      }
+    ],
+    "not_proved": [
+      {
+        "claim": "intt8(ntt8(x)) = x mod 17",
+        "status": "tested",
+        "evidence": "Exact agreement on every test vector of property_checks; no Bend proof yet."
+      }
+    ]
+  },
+  "proof_tree": {
+    "root": "LAWS/dft8_eq_ntt8",
+    "description": "Everything the pilot theorem rests on, listed so that each law comes after the laws its proof cites. `induction` is the same proof drawn as a tree with the shape of the butterfly network.",
+    "order": [
+      "FIELD/mod_add_l",
+      "FIELD/Nat.mul_one_r",
+      "FIELD/Nat.add_zero_r",
+      "FIELD/Nat.add_succ_r",
+      "FIELD/Nat.add_comm",
+      "FIELD/mod_add_r",
+      "FIELD/mod_mul_r",
+      "FIELD/Nat.mul_zero_r",
+      "FIELD/Nat.add_left_comm",
+      "FIELD/Nat.mul_succ_r",
+      "FIELD/Nat.mul_comm",
+      "PROOF/split2",
+      "FIELD/add_mul_one",
+      "LAWS/dft2w_eq_ntt2",
+      "FIELD/mod_mul_l",
+      "FIELD/Nat.add_assoc",
+      "FIELD/Nat.mul_distrib_r",
+      "FIELD/Nat.mul_assoc",
+      "FIELD/mul_assoc",
+      "FIELD/pow_sq",
+      "FIELD/root_sq",
+      "PROOF/V4.ext",
+      "FIELD/Nat.mul_left_comm",
+      "FIELD/Nat.mul_medial",
+      "FIELD/mul_medial",
+      "FIELD/pow_mul_sq",
+      "FIELD/Nat.mul_distrib_l",
+      "FIELD/mul_distrib_l",
+      "FIELD/mul_left_comm",
+      "FIELD/add_left_comm",
+      "FIELD/add_assoc",
+      "FIELD/interleave",
+      "FIELD/shuffle4",
+      "PROOF/split4",
+      "PROOF/butterfly4_upper",
+      "FIELD/mod_mod",
+      "FIELD/pow_canon",
+      "FIELD/pow_add",
+      "FIELD/pow_half_turn",
+      "FIELD/mul_one_l",
+      "FIELD/neg_sq",
+      "PROOF/split4_neg",
+      "PROOF/butterfly4_lower",
+      "LAWS/dft4w_eq_ntt4w",
+      "PROOF/V8.ext",
+      "FIELD/shuffle8",
+      "PROOF/split8",
+      "PROOF/butterfly8_upper",
+      "PROOF/split8_neg",
+      "PROOF/butterfly8_lower",
+      "LAWS/dft8w_eq_ntt8w",
+      "LAWS/dft8_eq_ntt8"
+    ],
+    "induction": {
+      "law": "LAWS/dft8w_eq_ntt8w",
+      "size": 8,
+      "root": 2,
+      "coefficients": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hypothesis": {
+        "statement": "2^4 = 16",
+        "holds": true
+      },
+      "claim": "the direct DFT of the coefficients at indices [0,1,2,3,4,5,6,7] with root 2 equals the size-8 butterfly network",
+      "steps": [
+        "PROOF/butterfly8_upper",
+        "PROOF/butterfly8_lower"
+      ],
+      "children": [
+        {
+          "law": "LAWS/dft4w_eq_ntt4w",
+          "size": 4,
+          "root": 4,
+          "coefficients": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "hypothesis": {
+            "statement": "4^2 = 16",
+            "holds": true
+          },
+          "claim": "the direct DFT of the coefficients at indices [0,2,4,6] with root 4 equals the size-4 butterfly network",
+          "steps": [
+            "PROOF/butterfly4_upper",
+            "PROOF/butterfly4_lower"
+          ],
+          "children": [
+            {
+              "law": "LAWS/dft2w_eq_ntt2",
+              "size": 2,
+              "root": 16,
+              "coefficients": [
+                0,
+                4
+              ],
+              "hypothesis": {
+                "statement": "16^1 = 16",
+                "holds": true
+              },
+              "claim": "the direct DFT of the coefficients at indices [0,4] with root 16 equals the size-2 butterfly network"
+            },
+            {
+              "law": "LAWS/dft2w_eq_ntt2",
+              "size": 2,
+              "root": 16,
+              "coefficients": [
+                2,
+                6
+              ],
+              "hypothesis": {
+                "statement": "16^1 = 16",
+                "holds": true
+              },
+              "claim": "the direct DFT of the coefficients at indices [2,6] with root 16 equals the size-2 butterfly network"
+            }
+          ]
+        },
+        {
+          "law": "LAWS/dft4w_eq_ntt4w",
+          "size": 4,
+          "root": 4,
+          "coefficients": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "hypothesis": {
+            "statement": "4^2 = 16",
+            "holds": true
+          },
+          "claim": "the direct DFT of the coefficients at indices [1,3,5,7] with root 4 equals the size-4 butterfly network",
+          "steps": [
+            "PROOF/butterfly4_upper",
+            "PROOF/butterfly4_lower"
+          ],
+          "children": [
+            {
+              "law": "LAWS/dft2w_eq_ntt2",
+              "size": 2,
+              "root": 16,
+              "coefficients": [
+                1,
+                5
+              ],
+              "hypothesis": {
+                "statement": "16^1 = 16",
+                "holds": true
+              },
+              "claim": "the direct DFT of the coefficients at indices [1,5] with root 16 equals the size-2 butterfly network"
+            },
+            {
+              "law": "LAWS/dft2w_eq_ntt2",
+              "size": 2,
+              "root": 16,
+              "coefficients": [
+                3,
+                7
+              ],
+              "hypothesis": {
+                "statement": "16^1 = 16",
+                "holds": true
+              },
+              "claim": "the direct DFT of the coefficients at indices [3,7] with root 16 equals the size-2 butterfly network"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "butterfly_network": {
+    "description": "Radix-2 decimation-in-time network. t = twiddle * O. Each butterfly reads positions `inputs.even` and `inputs.odd` of the previous stage and writes `outputs.upper` and `outputs.lower`.",
+    "size": 8,
+    "input_order": [
+      0,
+      4,
+      2,
+      6,
+      1,
+      5,
+      3,
+      7
+    ],
+    "stages": [
+      {
+        "stage": 1,
+        "block_size": 2,
+        "root": 16,
+        "root_as_power_of_omega": 4,
+        "half_turn": {
+          "statement": "16^1 = 16",
+          "value": 16,
+          "holds": true
+        },
+        "butterflies": [
+          {
+            "id": "s1.b0.k0",
+            "block": 0,
+            "k": 0,
+            "coefficients": [
+              0,
+              4
+            ],
+            "twiddle": {
+              "base": 16,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 0,
+              "odd": 1
+            },
+            "outputs": {
+              "upper": {
+                "position": 0,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "LAWS/dft2w_eq_ntt2"
+              },
+              "lower": {
+                "position": 1,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "LAWS/dft2w_eq_ntt2"
+              }
+            }
+          },
+          {
+            "id": "s1.b1.k0",
+            "block": 1,
+            "k": 0,
+            "coefficients": [
+              2,
+              6
+            ],
+            "twiddle": {
+              "base": 16,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 2,
+              "odd": 3
+            },
+            "outputs": {
+              "upper": {
+                "position": 2,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "LAWS/dft2w_eq_ntt2"
+              },
+              "lower": {
+                "position": 3,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "LAWS/dft2w_eq_ntt2"
+              }
+            }
+          },
+          {
+            "id": "s1.b2.k0",
+            "block": 2,
+            "k": 0,
+            "coefficients": [
+              1,
+              5
+            ],
+            "twiddle": {
+              "base": 16,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 4,
+              "odd": 5
+            },
+            "outputs": {
+              "upper": {
+                "position": 4,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "LAWS/dft2w_eq_ntt2"
+              },
+              "lower": {
+                "position": 5,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "LAWS/dft2w_eq_ntt2"
+              }
+            }
+          },
+          {
+            "id": "s1.b3.k0",
+            "block": 3,
+            "k": 0,
+            "coefficients": [
+              3,
+              7
+            ],
+            "twiddle": {
+              "base": 16,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 6,
+              "odd": 7
+            },
+            "outputs": {
+              "upper": {
+                "position": 6,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "LAWS/dft2w_eq_ntt2"
+              },
+              "lower": {
+                "position": 7,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "LAWS/dft2w_eq_ntt2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "block_size": 4,
+        "root": 4,
+        "root_as_power_of_omega": 2,
+        "half_turn": {
+          "statement": "4^2 = 16",
+          "value": 16,
+          "holds": true
+        },
+        "butterflies": [
+          {
+            "id": "s2.b0.k0",
+            "block": 0,
+            "k": 0,
+            "coefficients": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "twiddle": {
+              "base": 4,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 0,
+              "odd": 2
+            },
+            "outputs": {
+              "upper": {
+                "position": 0,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "PROOF/butterfly4_upper"
+              },
+              "lower": {
+                "position": 2,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "PROOF/butterfly4_lower"
+              }
+            }
+          },
+          {
+            "id": "s2.b0.k1",
+            "block": 0,
+            "k": 1,
+            "coefficients": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "twiddle": {
+              "base": 4,
+              "exponent": 1,
+              "value": 4
+            },
+            "inputs": {
+              "even": 1,
+              "odd": 3
+            },
+            "outputs": {
+              "upper": {
+                "position": 1,
+                "formula": "E + t",
+                "evaluates_at": 4,
+                "law": "PROOF/butterfly4_upper"
+              },
+              "lower": {
+                "position": 3,
+                "formula": "E - t",
+                "evaluates_at": 13,
+                "law": "PROOF/butterfly4_lower"
+              }
+            }
+          },
+          {
+            "id": "s2.b1.k0",
+            "block": 1,
+            "k": 0,
+            "coefficients": [
+              1,
+              3,
+              5,
+              7
+            ],
+            "twiddle": {
+              "base": 4,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 4,
+              "odd": 6
+            },
+            "outputs": {
+              "upper": {
+                "position": 4,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "PROOF/butterfly4_upper"
+              },
+              "lower": {
+                "position": 6,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "PROOF/butterfly4_lower"
+              }
+            }
+          },
+          {
+            "id": "s2.b1.k1",
+            "block": 1,
+            "k": 1,
+            "coefficients": [
+              1,
+              3,
+              5,
+              7
+            ],
+            "twiddle": {
+              "base": 4,
+              "exponent": 1,
+              "value": 4
+            },
+            "inputs": {
+              "even": 5,
+              "odd": 7
+            },
+            "outputs": {
+              "upper": {
+                "position": 5,
+                "formula": "E + t",
+                "evaluates_at": 4,
+                "law": "PROOF/butterfly4_upper"
+              },
+              "lower": {
+                "position": 7,
+                "formula": "E - t",
+                "evaluates_at": 13,
+                "law": "PROOF/butterfly4_lower"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "block_size": 8,
+        "root": 2,
+        "root_as_power_of_omega": 1,
+        "half_turn": {
+          "statement": "2^4 = 16",
+          "value": 16,
+          "holds": true
+        },
+        "butterflies": [
+          {
+            "id": "s3.b0.k0",
+            "block": 0,
+            "k": 0,
+            "coefficients": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "twiddle": {
+              "base": 2,
+              "exponent": 0,
+              "value": 1
+            },
+            "inputs": {
+              "even": 0,
+              "odd": 4
+            },
+            "outputs": {
+              "upper": {
+                "position": 0,
+                "formula": "E + t",
+                "evaluates_at": 1,
+                "law": "PROOF/butterfly8_upper"
+              },
+              "lower": {
+                "position": 4,
+                "formula": "E - t",
+                "evaluates_at": 16,
+                "law": "PROOF/butterfly8_lower"
+              }
+            }
+          },
+          {
+            "id": "s3.b0.k1",
+            "block": 0,
+            "k": 1,
+            "coefficients": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "twiddle": {
+              "base": 2,
+              "exponent": 1,
+              "value": 2
+            },
+            "inputs": {
+              "even": 1,
+              "odd": 5
+            },
+            "outputs": {
+              "upper": {
+                "position": 1,
+                "formula": "E + t",
+                "evaluates_at": 2,
+                "law": "PROOF/butterfly8_upper"
+              },
+              "lower": {
+                "position": 5,
+                "formula": "E - t",
+                "evaluates_at": 15,
+                "law": "PROOF/butterfly8_lower"
+              }
+            }
+          },
+          {
+            "id": "s3.b0.k2",
+            "block": 0,
+            "k": 2,
+            "coefficients": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "twiddle": {
+              "base": 2,
+              "exponent": 2,
+              "value": 4
+            },
+            "inputs": {
+              "even": 2,
+              "odd": 6
+            },
+            "outputs": {
+              "upper": {
+                "position": 2,
+                "formula": "E + t",
+                "evaluates_at": 4,
+                "law": "PROOF/butterfly8_upper"
+              },
+              "lower": {
+                "position": 6,
+                "formula": "E - t",
+                "evaluates_at": 13,
+                "law": "PROOF/butterfly8_lower"
+              }
+            }
+          },
+          {
+            "id": "s3.b0.k3",
+            "block": 0,
+            "k": 3,
+            "coefficients": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "twiddle": {
+              "base": 2,
+              "exponent": 3,
+              "value": 8
+            },
+            "inputs": {
+              "even": 3,
+              "odd": 7
+            },
+            "outputs": {
+              "upper": {
+                "position": 3,
+                "formula": "E + t",
+                "evaluates_at": 8,
+                "law": "PROOF/butterfly8_upper"
+              },
+              "lower": {
+                "position": 7,
+                "formula": "E - t",
+                "evaluates_at": 9,
+                "law": "PROOF/butterfly8_lower"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "compiled_module": {
+    "file": "dist/ntt8_mod17.mjs",
+    "command": "bend ntt8_mod17.bend -o dist/ntt8_mod17.mjs",
+    "format": "ES module; the default export maps each Bend def name to a function. A three-line generated-file banner precedes the compiler's output.",
+    "sha256": "d47adeacbe06c8eb1292693e75496a13bf9ecf1eb2db6593179cafe5940fce2f",
+    "bytes": 13563,
+    "exports": [
+      "F.mod",
+      "F.add",
+      "F.mul",
+      "F.neg",
+      "F.sub",
+      "F.pow",
+      "P2.eval",
+      "P4.eval",
+      "P8.eval",
+      "dft2w",
+      "dft4w",
+      "dft8w",
+      "V4.evens",
+      "V4.odds",
+      "V8.evens",
+      "V8.odds",
+      "ntt2",
+      "bfly4",
+      "bfly8",
+      "ntt4w",
+      "ntt8w",
+      "dft8",
+      "ntt8",
+      "V8.scale",
+      "intt8",
+      "V8.mod"
+    ],
+    "calling_convention": {
+      "nat": "a JavaScript number (a non-negative integer)",
+      "vector": "{ \"$\": \"V8\", \"x0\": n, ..., \"x7\": n }",
+      "caveat": "bend validates Nat arguments passed directly but not Nats inside a constructor. A non-integer field makes the compiled code loop forever, so callers must validate vectors before the call.",
+      "threads": "single-threaded: the JavaScript target runs parallel calls sequentially"
+    }
+  },
+  "examples": [
+    {
+      "name": "impulse",
+      "description": "A single 1 at index 0. Its spectrum is flat.",
+      "input": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "direct_dft": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "radix2_ntt": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radix2_ntt": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "after_stage_2": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "after_stage_3": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "shifted-impulse",
+      "description": "A single 1 at index 1. Its spectrum lists the powers of the root.",
+      "input": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "direct_dft": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        15,
+        13,
+        9
+      ],
+      "radix2_ntt": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        15,
+        13,
+        9
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "radix2_ntt": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "after_stage_2": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "after_stage_3": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          15,
+          13,
+          9
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "constant",
+      "description": "All ones. Only bin 0 is nonzero, with value N = 8.",
+      "input": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "direct_dft": [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "radix2_ntt": [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radix2_ntt": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          2,
+          0,
+          2,
+          0,
+          2,
+          0,
+          2,
+          0
+        ],
+        "after_stage_2": [
+          4,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0
+        ],
+        "after_stage_3": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "alternating",
+      "description": "1, -1 repeated (16 is -1 modulo 17). Only bin N/2 is nonzero.",
+      "input": [
+        1,
+        16,
+        1,
+        16,
+        1,
+        16,
+        1,
+        16
+      ],
+      "direct_dft": [
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "radix2_ntt": [
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "radix2_ntt": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          2,
+          0,
+          2,
+          0,
+          15,
+          0,
+          15,
+          0
+        ],
+        "after_stage_2": [
+          4,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0
+        ],
+        "after_stage_3": [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          1,
+          16,
+          1,
+          16,
+          1,
+          16,
+          1,
+          16
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "ramp",
+      "description": "The ramp 1..8.",
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "direct_dft": [
+        2,
+        8,
+        14,
+        6,
+        13,
+        3,
+        12,
+        1
+      ],
+      "radix2_ntt": [
+        2,
+        8,
+        14,
+        6,
+        13,
+        3,
+        12,
+        1
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ],
+        "radix2_ntt": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          6,
+          13,
+          10,
+          13,
+          8,
+          13,
+          12,
+          13
+        ],
+        "after_stage_2": [
+          16,
+          14,
+          13,
+          12,
+          3,
+          14,
+          13,
+          12
+        ],
+        "after_stage_3": [
+          2,
+          8,
+          14,
+          6,
+          13,
+          3,
+          12,
+          1
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "arbitrary-a",
+      "description": "An arbitrary vector over Z_17.",
+      "input": [
+        3,
+        1,
+        4,
+        1,
+        5,
+        9,
+        2,
+        6
+      ],
+      "direct_dft": [
+        14,
+        1,
+        14,
+        1,
+        14,
+        11,
+        7,
+        13
+      ],
+      "radix2_ntt": [
+        14,
+        1,
+        14,
+        1,
+        14,
+        11,
+        7,
+        13
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ],
+        "radix2_ntt": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          8,
+          15,
+          6,
+          2,
+          10,
+          9,
+          7,
+          12
+        ],
+        "after_stage_2": [
+          14,
+          6,
+          2,
+          7,
+          0,
+          6,
+          3,
+          12
+        ],
+        "after_stage_3": [
+          14,
+          1,
+          14,
+          1,
+          14,
+          11,
+          7,
+          13
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          3,
+          1,
+          4,
+          1,
+          5,
+          9,
+          2,
+          6
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "arbitrary-b",
+      "description": "A vector using the top of the range, including 0 and 16.",
+      "input": [
+        16,
+        0,
+        15,
+        2,
+        13,
+        11,
+        7,
+        16
+      ],
+      "direct_dft": [
+        12,
+        3,
+        13,
+        8,
+        5,
+        16,
+        1,
+        2
+      ],
+      "radix2_ntt": [
+        12,
+        3,
+        13,
+        8,
+        5,
+        16,
+        1,
+        2
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ],
+        "radix2_ntt": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          12,
+          3,
+          5,
+          8,
+          11,
+          6,
+          1,
+          3
+        ],
+        "after_stage_2": [
+          0,
+          1,
+          7,
+          5,
+          12,
+          1,
+          10,
+          11
+        ],
+        "after_stage_3": [
+          12,
+          3,
+          13,
+          8,
+          5,
+          16,
+          1,
+          2
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          16,
+          0,
+          15,
+          2,
+          13,
+          11,
+          7,
+          16
+        ],
+        "recovers_input": true
+      }
+    },
+    {
+      "name": "zero",
+      "description": "The zero vector.",
+      "input": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "direct_dft": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "radix2_ntt": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "agree": true,
+      "oracle": {
+        "direct_dft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radix2_ntt": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "agree_with_compiled": true
+      },
+      "stages": {
+        "after_stage_1": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "after_stage_2": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "after_stage_3": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "inverse_roundtrip": {
+        "output": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recovers_input": true
+      }
+    }
+  ],
+  "property_checks": {
+    "seed": "0x5eed17",
+    "generator": "mulberry32",
+    "comparison": "exact, element by element",
+    "suites": {
+      "named": {
+        "vectors": 8,
+        "passed": 8
+      },
+      "basis_times_scalar": {
+        "vectors": 136,
+        "passed": 136
+      },
+      "random_in_range": {
+        "vectors": 5000,
+        "passed": 5000
+      },
+      "random_unreduced": {
+        "vectors": 1000,
+        "passed": 1000
+      },
+      "every_valid_root": {
+        "roots": [
+          2,
+          8,
+          9,
+          15
+        ],
+        "vectors": 2000,
+        "passed": 2000
+      }
+    },
+    "valid_roots": [
+      2,
+      8,
+      9,
+      15
+    ]
+  },
+  "invalid_root": {
+    "omega": 4,
+    "order": 4,
+    "failed_hypothesis": {
+      "law": "LAWS/bad_root_half_turn",
+      "statement": "w^(N/2) = -1",
+      "lhs": "4^4",
+      "computed": 1,
+      "required": 16,
+      "holds": false
+    },
+    "counterexample": {
+      "law": "LAWS/bad_root_counterexample",
+      "input": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "direct_dft": [
+        1,
+        4,
+        16,
+        13,
+        1,
+        4,
+        16,
+        13
+      ],
+      "butterfly_network": [
+        1,
+        4,
+        16,
+        13,
+        16,
+        13,
+        1,
+        4
+      ],
+      "first_mismatch_index": 4,
+      "agree": false
+    },
+    "not_injective": {
+      "law": "LAWS/bad_root_not_injective",
+      "u": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "dft_u": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "dft_v": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_spectrum": true
+    }
+  },
+  "algorithms": [
+    {
+      "id": "variant1-direct-dft",
+      "name": "Variant 1: direct DFT",
+      "idea": "X_k = sum_j x_j w^(jk), each output computed on its own.",
+      "complexity": "O(N^2)",
+      "field_multiplications": {
+        "formula": "N^2",
+        "n8": 64
+      },
+      "field_additions": {
+        "formula": "N * (N - 1)",
+        "n8": 56
+      },
+      "bend": {
+        "def": "dft8",
+        "status": "specification; compiled to JavaScript",
+        "proved": "it is the left-hand side of LAWS/dft8_eq_ntt8"
+      },
+      "ic_reference": {
+        "runtime": "reference-ic-evaluator",
+        "hvm4_native_available": false,
+        "hvm_entry": "@v1",
+        "arithmetic": {
+          "multiplications": 64,
+          "additions": 64,
+          "subtractions": 0,
+          "reductions_mod_17": 64,
+          "total": 192
+        },
+        "interactions": 712
+      }
+    },
+    {
+      "id": "variant2-radix2-cooley-tukey",
+      "name": "Variant 2: radix-2 Cooley-Tukey",
+      "idea": "Split by index parity, transform both halves with w^2, combine with butterflies E +- w^k O.",
+      "complexity": "O(N log N)",
+      "field_multiplications": {
+        "formula": "(N/2) * log2(N)",
+        "n8": 12
+      },
+      "field_additions": {
+        "formula": "N * log2(N)",
+        "n8": 24
+      },
+      "bend": {
+        "def": "ntt8",
+        "status": "compiled to JavaScript",
+        "proved": "equal to Variant 1 on every input: LAWS/dft8_eq_ntt8"
+      },
+      "ic_reference": {
+        "runtime": "reference-ic-evaluator",
+        "hvm4_native_available": false,
+        "hvm_entry": "@v2",
+        "arithmetic": {
+          "multiplications": 12,
+          "additions": 24,
+          "subtractions": 12,
+          "reductions_mod_17": 36,
+          "total": 84
+        },
+        "interactions": 480
+      }
+    },
+    {
+      "id": "variant3-taelin-superposition",
+      "name": "Variant 3: superposition FFT (after Taelin)",
+      "idea": "p(x) = even(x^2) + x * odd(x^2), evaluated once on a superposition of all N roots; the squares carry one label fewer per level, so each level does N multiplications.",
+      "complexity": "O(N log N)",
+      "field_multiplications": {
+        "formula": "N * log2(N)",
+        "n8": 24
+      },
+      "field_additions": {
+        "formula": "N * log2(N)",
+        "n8": 24
+      },
+      "bend": {
+        "def": null,
+        "status": "not expressible: Bend 2 has no user-level superpositions and does not run on HVM4",
+        "proved": "not proved in Bend; verified against the oracle on the reference reducer"
+      },
+      "ic_reference": {
+        "runtime": "reference-ic-evaluator",
+        "hvm4_native_available": false,
+        "hvm_entry": "@v3",
+        "arithmetic": {
+          "multiplications": 24,
+          "additions": 24,
+          "subtractions": 0,
+          "reductions_mod_17": 24,
+          "total": 72
+        },
+        "interactions": 296
+      },
+      "related": {
+        "inline_tower": {
+          "runtime": "reference-ic-evaluator",
+          "hvm4_native_available": false,
+          "hvm_entry": "@v3_inline",
+          "arithmetic": {
+            "multiplications": 32,
+            "additions": 24,
+            "subtractions": 0,
+            "reductions_mod_17": 32,
+            "total": 88
+          },
+          "interactions": 331
+        },
+        "control_without_tower": {
+          "runtime": "reference-ic-evaluator",
+          "hvm4_native_available": false,
+          "hvm_entry": "@v3_control",
+          "arithmetic": {
+            "multiplications": 80,
+            "additions": 56,
+            "subtractions": 0,
+            "reductions_mod_17": 80,
+            "total": 216
+          },
+          "interactions": 916
+        }
+      }
+    }
+  ],
+  "variant3": {
+    "status": "HVM4 specification, executed on a reference reducer; never run on native HVM4",
+    "runtime": "reference-ic-evaluator",
+    "hvm4_native_available": false,
+    "hvm_source": "variant3-taelin-superposition.hvm",
+    "report": "ic-reduction-compare.json",
+    "formula": "p(x) = even(x^2) + x * odd(x^2)",
+    "mechanism": "The roots are superposed with one label per bit of the exponent. The top label of each level pairs r with -r. Because (-r)^2 = r^2, the squares are supplied (or projected) without that label, so the recursive calls run on half as many branches and one multiplication per branch fans the results back out.",
+    "root_tower": {
+      "description": "xs = [x, x^2, x^4]. Level i pairs each value with its negative under one label; squaring removes that label and gives level i + 1.",
+      "bit_reversed_leaf_order": [
+        0,
+        4,
+        2,
+        6,
+        1,
+        5,
+        3,
+        7
+      ],
+      "levels": [
+        {
+          "level": 0,
+          "labels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "values": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            15,
+            13,
+            9
+          ],
+          "sign_label": "A",
+          "pairs": [
+            [
+              1,
+              16
+            ],
+            [
+              2,
+              15
+            ],
+            [
+              4,
+              13
+            ],
+            [
+              8,
+              9
+            ]
+          ],
+          "squares": [
+            1,
+            4,
+            16,
+            13
+          ]
+        },
+        {
+          "level": 1,
+          "labels": [
+            "B",
+            "C"
+          ],
+          "values": [
+            1,
+            4,
+            16,
+            13
+          ],
+          "sign_label": "B",
+          "pairs": [
+            [
+              1,
+              16
+            ],
+            [
+              4,
+              13
+            ]
+          ],
+          "squares": [
+            1,
+            16
+          ]
+        },
+        {
+          "level": 2,
+          "labels": [
+            "C"
+          ],
+          "values": [
+            1,
+            16
+          ],
+          "sign_label": "C",
+          "pairs": [
+            [
+              1,
+              16
+            ]
+          ],
+          "squares": [
+            1
+          ]
+        }
+      ]
+    },
+    "counting": {
+      "interaction": "One application of a rule listed in by_rule. Unfolding a @reference and reading a normal form back are not interactions.",
+      "arithmetic": "One OP2-NUM-NUM interaction per machine operation, split by operator. A field multiplication is one * and one % 17.",
+      "evaluation": "Lazy, to full normal form of the result. Counts are the same for every input vector, because no rule depends on the value of a number."
+    },
+    "verification": {
+      "vectors_checked": 308,
+      "named_vectors": 8,
+      "random_vectors": 300,
+      "random_seed": 1553134,
+      "checks": [
+        "every variant equals the JavaScript direct DFT on every vector",
+        "the JavaScript direct DFT equals the JavaScript radix-2 NTT on every vector",
+        "interaction counts are identical on every vector",
+        "measured multiplications equal the predicted formula for every variant",
+        "@main of the .hvm file collapses to the transform of the ramp",
+        "each level of the root tower is the square of the previous one, with one label fewer"
+      ],
+      "all_passed": true
+    },
+    "variants": [
+      {
+        "id": "variant1-direct",
+        "title": "Variant 1: direct evaluation",
+        "summary": "Horner's rule at each of the 8 roots, one root at a time. Nothing is shared between roots.",
+        "hvm_entry": "@v1",
+        "input_encoding": "list of coefficients in natural order",
+        "result_shape": "list",
+        "arithmetic": {
+          "multiplications": 64,
+          "additions": 64,
+          "subtractions": 0,
+          "reductions_mod_17": 64,
+          "total": 192
+        },
+        "predicted_multiplications": {
+          "formula": "N^2",
+          "value": 64
+        },
+        "interactions": {
+          "total": 712,
+          "by_rule": {
+            "APP-LAM": 201,
+            "APP-SUP": 0,
+            "APP-MAT-CTR": 136,
+            "APP-MAT-SUP": 0,
+            "APP-ERA": 0,
+            "DUP-SUP-ANNIHILATE": 0,
+            "DUP-SUP-COMMUTE": 0,
+            "DUP-NUM": 120,
+            "DUP-CTR": 63,
+            "DUP-LAM": 0,
+            "DUP-MAT": 0,
+            "DUP-ERA": 0,
+            "OP2-SUP": 0,
+            "OP2-NUM-SUP": 0,
+            "OP2-NUM-NUM": 192
+          }
+        },
+        "reference_unfoldings": 73
+      },
+      {
+        "id": "variant2-cooley-tukey",
+        "title": "Variant 2: radix-2 Cooley-Tukey",
+        "summary": "Explicit butterflies. Each product w^k * O_k is computed once and used for two outputs.",
+        "hvm_entry": "@v2",
+        "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+        "result_shape": "list",
+        "arithmetic": {
+          "multiplications": 12,
+          "additions": 24,
+          "subtractions": 12,
+          "reductions_mod_17": 36,
+          "total": 84
+        },
+        "predicted_multiplications": {
+          "formula": "(N/2) * log2(N)",
+          "value": 12
+        },
+        "interactions": {
+          "total": 480,
+          "by_rule": {
+            "APP-LAM": 224,
+            "APP-SUP": 0,
+            "APP-MAT-CTR": 134,
+            "APP-MAT-SUP": 0,
+            "APP-ERA": 0,
+            "DUP-SUP-ANNIHILATE": 0,
+            "DUP-SUP-COMMUTE": 0,
+            "DUP-NUM": 29,
+            "DUP-CTR": 9,
+            "DUP-LAM": 0,
+            "DUP-MAT": 0,
+            "DUP-ERA": 0,
+            "OP2-SUP": 0,
+            "OP2-NUM-SUP": 0,
+            "OP2-NUM-NUM": 84
+          }
+        },
+        "reference_unfoldings": 61
+      },
+      {
+        "id": "variant3-superposition",
+        "title": "Variant 3: superposed roots, tower of squares",
+        "summary": "p(x) = even(x^2) + x * odd(x^2), evaluated once on a superposition of all 8 roots. The squares are supplied with one label fewer per level.",
+        "hvm_entry": "@v3",
+        "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+        "result_shape": "C>B>A",
+        "arithmetic": {
+          "multiplications": 24,
+          "additions": 24,
+          "subtractions": 0,
+          "reductions_mod_17": 24,
+          "total": 72
+        },
+        "predicted_multiplications": {
+          "formula": "N * log2(N)",
+          "value": 24
+        },
+        "interactions": {
+          "total": 296,
+          "by_rule": {
+            "APP-LAM": 45,
+            "APP-SUP": 0,
+            "APP-MAT-CTR": 29,
+            "APP-MAT-SUP": 0,
+            "APP-ERA": 0,
+            "DUP-SUP-ANNIHILATE": 24,
+            "DUP-SUP-COMMUTE": 20,
+            "DUP-NUM": 51,
+            "DUP-CTR": 4,
+            "DUP-LAM": 0,
+            "DUP-MAT": 0,
+            "DUP-ERA": 0,
+            "OP2-SUP": 39,
+            "OP2-NUM-SUP": 12,
+            "OP2-NUM-NUM": 72
+          }
+        },
+        "reference_unfoldings": 17
+      },
+      {
+        "id": "variant3-superposition-inline",
+        "title": "Variant 3 (inline tower)",
+        "summary": "The same, with each square computed inside the evaluator after projecting the positive branch out of the sign superposition.",
+        "hvm_entry": "@v3_inline",
+        "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+        "result_shape": "C>B>A",
+        "arithmetic": {
+          "multiplications": 32,
+          "additions": 24,
+          "subtractions": 0,
+          "reductions_mod_17": 32,
+          "total": 88
+        },
+        "predicted_multiplications": {
+          "formula": "N * log2(N) + N * (log2(N) - 1) / 2",
+          "value": 32
+        },
+        "interactions": {
+          "total": 331,
+          "by_rule": {
+            "APP-LAM": 33,
+            "APP-SUP": 0,
+            "APP-MAT-CTR": 15,
+            "APP-MAT-SUP": 0,
+            "APP-ERA": 0,
+            "DUP-SUP-ANNIHILATE": 32,
+            "DUP-SUP-COMMUTE": 32,
+            "DUP-NUM": 70,
+            "DUP-CTR": 0,
+            "DUP-LAM": 0,
+            "DUP-MAT": 0,
+            "DUP-ERA": 0,
+            "OP2-SUP": 49,
+            "OP2-NUM-SUP": 12,
+            "OP2-NUM-NUM": 88
+          }
+        },
+        "reference_unfoldings": 16
+      },
+      {
+        "id": "variant3-control-no-tower",
+        "title": "Control: superposed roots, squares computed as x * x",
+        "summary": "The same evaluator without the tower. x * x keeps every label, so nothing is shared.",
+        "hvm_entry": "@v3_control",
+        "input_encoding": "parity tree, coefficients at the leaves in bit-reversed order",
+        "result_shape": "A>B>C",
+        "arithmetic": {
+          "multiplications": 80,
+          "additions": 56,
+          "subtractions": 0,
+          "reductions_mod_17": 80,
+          "total": 216
+        },
+        "predicted_multiplications": {
+          "formula": "N * (N - 1) + N * (N/2 - 1)",
+          "value": 80
+        },
+        "interactions": {
+          "total": 916,
+          "by_rule": {
+            "APP-LAM": 45,
+            "APP-SUP": 0,
+            "APP-MAT-CTR": 22,
+            "APP-MAT-SUP": 0,
+            "APP-ERA": 0,
+            "DUP-SUP-ANNIHILATE": 63,
+            "DUP-SUP-COMMUTE": 119,
+            "DUP-NUM": 262,
+            "DUP-CTR": 0,
+            "DUP-LAM": 0,
+            "DUP-MAT": 0,
+            "DUP-ERA": 0,
+            "OP2-SUP": 161,
+            "OP2-NUM-SUP": 28,
+            "OP2-NUM-NUM": 216
+          }
+        },
+        "reference_unfoldings": 16
+      }
+    ]
+  }
+}
