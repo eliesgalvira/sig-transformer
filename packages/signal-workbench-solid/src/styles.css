@@ -1,0 +1,81 @@
+/*
+ * Import after Tailwind in the consuming app:
+ *   @import "tailwindcss";
+ *   @import "@sig-transformer/signal-workbench-solid/styles.css";
+ */
+@import "katex/dist/katex.min.css";
+
+@source ".";
+
+@layer base {
+  [data-workbench-theme] {
+    --wb-panel: rgba(18, 19, 26, 0.8);
+    --wb-border: rgba(168, 85, 247, 0.28);
+    --wb-text: #f5f1fa;
+    --wb-accent-soft: rgba(168, 85, 247, 0.16);
+    --wb-tab-text: oklch(0.708 0 0);
+    --wb-tab-text-hover: oklch(0.985 0 0);
+    --wb-tab-text-selected: oklch(0.708 0 0);
+    --wb-tab-text-selected-hover: oklch(0.985 0 0);
+    --wb-focus: oklch(0.7 0.15 300);
+  }
+
+  [data-workbench-theme="cream"] {
+    --wb-panel: rgba(255, 249, 238, 0.82);
+    --wb-border: rgba(127, 95, 108, 0.28);
+    --wb-text: #352c29;
+    --wb-accent-soft: rgba(142, 93, 118, 0.12);
+    --wb-tab-text: #6d5f58;
+    --wb-tab-text-hover: oklch(0.145 0 0);
+    --wb-tab-text-selected: #5b3348;
+    --wb-tab-text-selected-hover: #5b3348;
+    --wb-focus: oklch(0.708 0 0);
+  }
+}
+
+@layer components {
+  .wb-text {
+    color: var(--wb-text);
+  }
+
+  .wb-panel {
+    background: var(--wb-panel);
+    border-color: var(--wb-border);
+    transition:
+      background-color 240ms ease,
+      border-color 240ms ease;
+  }
+
+  .wb-tab {
+    border-color: transparent;
+    color: var(--wb-tab-text);
+  }
+
+  .wb-tab:hover {
+    color: var(--wb-tab-text-hover);
+  }
+
+  .wb-tab[aria-selected="true"] {
+    background: var(--wb-accent-soft);
+    border-color: var(--wb-border);
+    color: var(--wb-tab-text-selected);
+  }
+
+  .wb-tab[aria-selected="true"]:hover {
+    color: var(--wb-tab-text-selected-hover);
+  }
+
+  .wb-tab:focus-visible {
+    border-color: var(--wb-focus);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--wb-focus) 50%, transparent);
+    outline: 1px solid var(--wb-focus);
+  }
+}
+
+/*
+ * KaTeX enlarges its text by default; legends set their own size. Unlayered,
+ * because KaTeX's own stylesheet is and would otherwise win.
+ */
+[data-workbench-theme] .katex {
+  font-size: 1em;
+}

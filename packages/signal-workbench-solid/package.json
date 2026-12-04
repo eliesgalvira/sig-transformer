@@ -1,0 +1,53 @@
+{
+  "name": "@sig-transformer/signal-workbench-solid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Signal Workbench reactive graph, KaTeX legends and dual charts in Solid 2.",
+  "license": "0BSD",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/source/index.d.ts",
+      "solid": "./dist/source/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/source/styles.css"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && cp src/styles.css dist/source/styles.css",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm run build && pnpm run lint && pnpm run typecheck && pnpm run test"
+  },
+  "dependencies": {
+    "@sig-transformer/solid-lightweight-charts": "workspace:*",
+    "katex": "0.19.1",
+    "pragma-dsp": "0.1.0-alpha.3"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "2.0.4",
+    "lightweight-charts": "5.0.9",
+    "solid-js": "2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.4",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^20",
+    "@vitest/browser-playwright": "4.1.11",
+    "lightweight-charts": "5.0.9",
+    "playwright": "1.59.1",
+    "solid-js": "2.0.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5",
+    "vite": "8.4.1",
+    "vitest": "4.1.11"
+  }
+}

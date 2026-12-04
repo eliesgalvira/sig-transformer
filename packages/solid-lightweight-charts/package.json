@@ -1,0 +1,46 @@
+{
+  "name": "@sig-transformer/solid-lightweight-charts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Solid 2 numeric area chart that owns its Lightweight Charts lifecycle.",
+  "license": "0BSD",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/source/index.d.ts",
+      "solid": "./dist/source/index.js",
+      "node": "./dist/server.js",
+      "worker": "./dist/server.js",
+      "deno": "./dist/server.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && vite build --ssr && tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && vitest run",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "2.0.4",
+    "lightweight-charts": "5.0.9",
+    "solid-js": "2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.4",
+    "@types/node": "^20",
+    "@vitest/browser-playwright": "4.1.11",
+    "lightweight-charts": "5.0.9",
+    "playwright": "1.59.1",
+    "solid-js": "2.0.4",
+    "typescript": "^5",
+    "vite": "8.4.1",
+    "vitest": "4.1.11"
+  }
+}
