@@ -123,7 +123,7 @@ function parseField(value: string): number {
   return value.trim() === "" ? Number.NaN : Number(value);
 }
 
-function findError(signal: CommittedSignal): SignalDraftError | undefined {
+export function findSignalError(signal: CommittedSignal): SignalDraftError | undefined {
   const numericFields = [
     "start",
     "end",
@@ -202,7 +202,7 @@ export function commitSignalDraft(draft: SignalDraft): CommitResult {
     interval: parseField(clamped.interval),
     bandwidth: parseField(clamped.bandwidth),
   };
-  const error = findError(signal);
+  const error = findSignalError(signal);
 
   return error === undefined ? { ok: true, signal } : { ok: false, error };
 }

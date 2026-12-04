@@ -31,6 +31,7 @@ export function OutputTabs(props: OutputTabsProps): JSX.Element {
   const tabs = new Map<OutputType, HTMLButtonElement>();
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const step = steps[event.key];
     if (step === undefined) return;
 

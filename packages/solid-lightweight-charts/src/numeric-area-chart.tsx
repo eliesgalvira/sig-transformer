@@ -78,7 +78,7 @@ function createFit(chart: IChartApiBase<number>) {
     cancelAnimationFrame(frame);
     // Queued after the engine's own frame callback, so it runs after the fit.
     frame = requestAnimationFrame(() => {
-      pending = timeScale.width() === 0;
+      pending = chart.paneSize().width === 0;
     });
   };
   const renew = () => {

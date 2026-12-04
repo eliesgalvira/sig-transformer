@@ -12,7 +12,9 @@ export function assertPlottable(
 ): readonly NumericPoint[] {
   let previousX = -Infinity;
 
-  points.forEach(({ x, y }, index) => {
+  for (const [index, point] of points.entries()) {
+    if (!point) throw new RangeError(`NumericAreaChart data[${index}] is missing.`);
+    const { x, y } = point;
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
       throw new RangeError(
         `NumericAreaChart data[${index}] must have finite coordinates, received { x: ${x}, y: ${y} }.`,
@@ -24,7 +26,7 @@ export function assertPlottable(
       );
     }
     previousX = x;
-  });
+  }
 
   return points;
 }

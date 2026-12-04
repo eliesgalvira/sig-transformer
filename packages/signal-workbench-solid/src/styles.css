@@ -79,3 +79,10 @@
 [data-workbench-theme] .katex {
   font-size: 1em;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-workbench-theme] .wb-panel,
+  [data-workbench-theme] .wb-tab {
+    transition: none;
+  }
+}

@@ -5,6 +5,7 @@ import {
   commitSignalDraft,
   DEFAULT_SIGNAL,
   editSignalDraft,
+  findSignalError,
   toSignalDraft,
   type CommittedSignal,
   type SignalDraft,
@@ -41,6 +42,8 @@ export interface SignalWorkbench {
 export function createSignalWorkbench(
   initialSignal: CommittedSignal = DEFAULT_SIGNAL,
 ): SignalWorkbench {
+  const error = findSignalError(initialSignal);
+  if (error) throw new RangeError(error.message);
   const [draft, setDraft] = createSignal(toSignalDraft(initialSignal));
   const [committedSignal, setCommittedSignal] = createSignal(initialSignal);
   const [outputType, setOutputType] = createSignal<OutputType>("modulus");
