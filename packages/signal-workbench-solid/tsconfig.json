@@ -16,6 +16,7 @@
     "noEmit": true,
     "paths": {
       // The current app, which the tests use as the reference implementation.
+      "@sig-transformer/solid-lightweight-charts": ["../solid-lightweight-charts/src/index.ts"],
       "@/*": ["../../src/*"]
     }
   },
