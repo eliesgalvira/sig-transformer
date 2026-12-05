@@ -45,7 +45,12 @@ export function ParameterHelp(props: ParameterHelpProps): JSX.Element {
   const handlePointerEnter = (event: PointerEvent) => {
     if (event.pointerType === "touch") return;
     cancelHover();
-    hover = setTimeout(anchored.show, HOVER_DELAY_MS);
+    hover = setTimeout(() => {
+      // An "auto" popover would close the menu or the list that is open.
+      const closesAnother =
+        HELP_POPOVER === "auto" && document.querySelector(":popover-open");
+      if (!closesAnother) anchored.show();
+    }, HOVER_DELAY_MS);
   };
 
   // The pointer may move onto the text, and keyboard focus keeps it open.

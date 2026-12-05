@@ -122,6 +122,13 @@ export function WaveformSelect(props: WaveformSelectProps): JSX.Element {
       ArrowUp: () => {
         if (wasOpen) activate(activeIndex() - 1);
       },
+      // Ten options at a time, which is past either end of these seven.
+      PageDown: () => {
+        if (wasOpen) activate(activeIndex() + 10);
+      },
+      PageUp: () => {
+        if (wasOpen) activate(activeIndex() - 10);
+      },
       Home: () => {
         activate(0);
       },
@@ -129,6 +136,7 @@ export function WaveformSelect(props: WaveformSelectProps): JSX.Element {
         activate(WAVEFORMS.length - 1);
       },
     };
+    if (!wasOpen && key.startsWith("Page")) return;
     const move = moves[key];
     if (move === undefined && (key.length !== 1 || event.altKey)) return;
 
@@ -187,7 +195,10 @@ export function WaveformSelect(props: WaveformSelectProps): JSX.Element {
               `${getListShift(trigger, selected)}px`,
             );
             activate(selected);
+            // The shift was measured for this window.
+            window.addEventListener("resize", anchored.hide, { once: true });
           } else {
+            window.removeEventListener("resize", anchored.hide);
             trigger.removeAttribute("aria-activedescendant");
           }
         }}

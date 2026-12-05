@@ -3,7 +3,6 @@ import {
   field,
   menu,
   menuButton,
-  store,
   test,
   themeSwitch,
   waveform,
@@ -106,6 +105,26 @@ test.describe("waveform select", () => {
     await page.keyboard.press("ArrowUp");
     expect(await active(page)).toBe("Square");
     await expect(waveform(page)).toHaveText("Sinc");
+  });
+
+  test("PageDown and PageUp reach the ends without scrolling the page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await page.keyboard.press("Enter");
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    const before = await scrollY();
+
+    await page.keyboard.press("PageDown");
+    expect(await active(page)).toBe("sign");
+    await page.keyboard.press("PageUp");
+    expect(await active(page)).toBe("Square");
+    await page.waitForTimeout(300);
+    expect(await scrollY()).toBe(before);
+  });
+
+  test("closes when the window is resized", async ({ page }) => {
+    await page.keyboard.press("Enter");
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await expect(waveformList(page)).toBeHidden();
   });
 
   test("opens at either end with Home and End", async ({ page }) => {
@@ -227,7 +246,8 @@ test.describe("parameter help", () => {
     await page.goto("/");
     await label(page).hover();
     await expect(help(page)).toBeHidden({ timeout: 100 });
-    await expect(help(page)).toBeVisible();
+    // 150 ms, and room for a busy machine.
+    await expect(help(page)).toBeVisible({ timeout: 1_000 });
 
     await help(page).hover();
     await page.waitForTimeout(300);
@@ -243,6 +263,21 @@ test.describe("parameter help", () => {
     await page.mouse.move(700, 600);
     await page.waitForTimeout(400);
     await expect(help(page)).toBeHidden();
+  });
+
+  test("leaves an open menu or list alone", async ({ page }) => {
+    await page.goto("/");
+    await menuButton(page).click();
+    await label(page).hover();
+    await page.waitForTimeout(400);
+    await expect(menu(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+
+    await waveform(page).click();
+    await page.getByRole("button", { name: "Amplitude (A):" }).hover();
+    await page.waitForTimeout(400);
+    await expect(waveformList(page)).toBeVisible();
   });
 
   test("opens on keyboard focus, and Escape dismisses it", async ({ page }) => {
@@ -287,10 +322,16 @@ test.describe("parameter help", () => {
   test("flips below a label at the top of the window", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 400 });
     await page.goto("/");
-    await label(page).evaluate((element) => {
-      element.scrollIntoView({ block: "start" });
-    });
-    await label(page).hover();
+    await page.evaluate(() => document.fonts.ready);
+    // By hand, because `hover` may scroll the label away from the top.
+    await expect(async () => {
+      const { x, y } = await label(page).evaluate((element) => {
+        element.scrollIntoView({ block: "start" });
+        return element.getBoundingClientRect();
+      });
+      expect(y).toBeLessThan(5);
+      await page.mouse.move(x + 10, y + 8);
+    }).toPass();
     await expect(help(page)).toBeVisible();
     const trigger = await label(page).boundingBox();
     const surface = await help(page).boundingBox();
@@ -319,14 +360,30 @@ test("the output picker is a native radio group", async ({ page }) => {
   await expect(radio("Imaginary")).toBeChecked();
 });
 
-test("motion is nearly instant for those who ask for less", async ({ page }) => {
-  await store(page, { theme: "dark" });
+test("nothing slides or turns for those who ask for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const moving = await page.evaluate(() =>
+    [...document.querySelectorAll("*")].flatMap((element) => {
+      const style = getComputedStyle(element);
+      return style.transitionDuration.split(", ").some((time) => time !== "0s") &&
+        /\b(all|transform|translate|rotate|scale|top|width)\b/.test(style.transitionProperty) &&
+        !element.matches(".wb-help")
+        ? [`${element.className.toString()}: ${style.transitionProperty}`]
+        : [];
+    }),
+  );
+  expect(moving).toEqual([]);
+});
 
-  expect(
-    await menuButton(page).evaluate(
-      (element) => getComputedStyle(element).transitionDuration,
-    ),
-  ).toMatch(/^0\.001s|^1ms/);
+test("the menu button keeps its icon in forced colors", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit has no forced colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const [bar, button] = await menuButton(page).evaluate((element) => [
+    getComputedStyle(element.querySelector(".wb-burger > span") ?? element).backgroundColor,
+    getComputedStyle(element).backgroundColor,
+  ]);
+  expect(bar).not.toBe(button);
+  expect(bar).not.toBe("rgba(0, 0, 0, 0)");
 });

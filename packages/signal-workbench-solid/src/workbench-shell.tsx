@@ -12,7 +12,7 @@ function Backdrop(): JSX.Element {
   return (
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 opacity-20"
+      class="wb-backdrop pointer-events-none absolute inset-0 opacity-20"
     >
       <svg
         preserveAspectRatio="none"
@@ -102,7 +102,7 @@ export function WorkbenchShell(props: WorkbenchShellProps): JSX.Element {
         </div>
         <div class="mx-auto mt-3 flex w-full max-w-[90rem] flex-col items-center px-12 text-center uppercase sm:px-20">
           <h1 class="wb-title relative mb-2 text-4xl leading-none font-bold tracking-tighter md:text-5xl">
-            <span class="absolute -inset-1 rounded-full bg-(--wb-accent-soft) blur-xl" />
+            <span class="wb-title-glow absolute -inset-1 rounded-full bg-(--wb-accent-soft) blur-xl" />
             <span class="relative">{props.title}</span>
           </h1>
           <p class="wb-subtitle text-sm tracking-widest md:text-base">

@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import katex from "katex";
+import "katex/dist/katex.min.css";
 
 export interface KatexFormulaProps {
   /** LaTeX without delimiters. Invalid LaTeX throws. */
@@ -10,7 +11,7 @@ export interface KatexFormulaProps {
 export function KatexFormula(props: KatexFormulaProps): JSX.Element {
   return (
     <div
-      class={props.class}
+      class={["wb-formula", props.class]}
       innerHTML={katex.renderToString(props.latex, { throwOnError: true })}
     />
   );

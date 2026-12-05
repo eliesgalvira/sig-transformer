@@ -1,8 +1,7 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
 
-/* The Latin subset that Google Fonts serves, which is hinted. The fallback has
-   the same metrics, so the swap does not move the layout. */
+/* The Latin subset that Google Fonts serves, which is hinted. Both pages preload
+   it, and the fallback has its metrics where Arial is installed. */
 @font-face {
   font-family: "Geist Mono";
   font-weight: 100 900;
@@ -157,11 +156,15 @@
     color: var(--wb-accent);
   }
 
+  .wb-accent-strong {
+    color: var(--wb-accent-strong);
+  }
+
   .wb-link {
     color: var(--wb-accent);
     transition: color 150ms;
 
-    &:hover {
+    @variant hover {
       color: var(--wb-accent-strong);
     }
   }
@@ -170,7 +173,10 @@
     color: var(--wb-text-muted);
     transition: color 150ms;
 
-    &:hover,
+    @variant hover {
+      color: var(--wb-accent);
+    }
+
     &[aria-current="page"] {
       color: var(--wb-accent);
     }
@@ -285,7 +291,7 @@
       transition: border-color 150ms;
     }
 
-    &:hover {
+    @variant hover {
       translate: 0 -2px;
       box-shadow: 0 0 18px var(--wb-accent-ghost);
 
@@ -321,8 +327,10 @@
       color 240ms ease;
   }
 
-  .wb-control[role="combobox"]:hover {
-    background: var(--wb-input-bg-hover);
+  .wb-control[role="combobox"] {
+    @variant hover {
+      background: var(--wb-input-bg-hover);
+    }
   }
 
   .wb-chevron {
@@ -339,7 +347,7 @@
       border-color 200ms,
       box-shadow 200ms;
 
-    &:hover {
+    @variant hover {
       background: var(--wb-accent-ghost);
       border-color: var(--wb-accent);
     }
@@ -353,7 +361,7 @@
       border-color 150ms,
       color 150ms;
 
-    &:hover {
+    @variant hover {
       color: var(--wb-output-text-hover);
     }
 
@@ -362,7 +370,7 @@
       border-color: var(--wb-border);
       color: var(--wb-output-text-selected);
 
-      &:hover {
+      @variant hover {
         color: var(--wb-output-text-selected-hover);
       }
     }
@@ -389,7 +397,7 @@
       color 180ms ease,
       box-shadow 180ms ease;
 
-    &:hover {
+    @variant hover {
       transform: translateY(-1px);
       border-color: var(--wb-accent);
       background-color: var(--wb-accent-ghost);
@@ -433,8 +441,6 @@
   }
 
   .wb-channel {
-    --jack-line: var(--wb-border-soft);
-    --jack-pin: var(--wb-text-soft);
     opacity: 0.5;
 
     .wb-channel-name {
@@ -566,7 +572,7 @@
     color: var(--wb-text);
     translate: -50% -50%;
 
-    &:hover {
+    @variant hover {
       border-color: var(--wb-accent);
     }
 
@@ -678,7 +684,7 @@
     border-color: var(--wb-border);
     color: var(--wb-text-soft);
 
-    &:hover {
+    @variant hover {
       color: var(--wb-accent);
     }
 
@@ -689,8 +695,10 @@
       transition: translate 300ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    &:hover .wb-theme-thumb {
-      border-color: var(--wb-accent);
+    @variant hover {
+      .wb-theme-thumb {
+        border-color: var(--wb-accent);
+      }
     }
 
     &[aria-checked="true"] .wb-theme-thumb {
@@ -698,10 +706,14 @@
     }
   }
 
-  .wb-menu-link:hover .wb-menu-link-icon {
-    border-color: var(--wb-accent);
-    background: var(--wb-accent-soft);
-    color: var(--wb-accent-strong);
+  .wb-menu-link {
+    @variant hover {
+      .wb-menu-link-icon {
+        border-color: var(--wb-accent);
+        background: var(--wb-accent-soft);
+        color: var(--wb-accent-strong);
+      }
+    }
   }
 
   .wb-listbox {
@@ -721,19 +733,14 @@
     }
   }
 
+  /* Fades in only. Fading out needs a transition of `display`, which a busy
+     WebKit stalls, leaving a closed help painted over the page. */
   .wb-help {
     overflow: visible;
     transform-origin: bottom;
     transition:
       opacity 100ms,
-      scale 100ms,
-      overlay 100ms allow-discrete,
-      display 100ms allow-discrete;
-
-    &:not(:popover-open) {
-      opacity: 0;
-      scale: 0.95;
-    }
+      scale 100ms;
 
     @starting-style {
       &:popover-open {
@@ -793,15 +800,26 @@
 }
 
 /* KaTeX enlarges its text by default, and its stylesheet has no layer. */
-.katex {
+.wb-formula .katex {
   font-size: 1em;
 }
 
+/* Colors still fade; nothing slides, turns or grows. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    transition-duration: 1ms !important;
+  .wb-card,
+  .wb-card-arrow,
+  .wb-submit,
+  .wb-menu-action,
+  .wb-theme-thumb {
+    transition-property: color, background-color, border-color, box-shadow;
+  }
+
+  .wb-burger > span {
+    transition: none;
+  }
+
+  .wb-help {
+    scale: none;
   }
 }
 
@@ -812,6 +830,12 @@
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
+  }
+
+  /* The bars are backgrounds, which forced colors remove. */
+  .wb-burger > span {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }
 
