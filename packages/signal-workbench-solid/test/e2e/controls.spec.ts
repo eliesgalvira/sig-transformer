@@ -244,10 +244,23 @@ test.describe("parameter help", () => {
 
   test("waits for the pointer to rest, and lets it reach the text", async ({ page }) => {
     await page.goto("/");
+    // Timed in the page, because a busy machine delays what the test sees.
+    const delay = label(page).evaluate(
+      (element) =>
+        new Promise<number>((resolve) => {
+          let entered = 0;
+          element.addEventListener("pointerenter", () => {
+            entered = performance.now();
+          });
+          document.getElementById("start-help")?.addEventListener("beforetoggle", () => {
+            resolve(performance.now() - entered);
+          });
+        }),
+    );
     await label(page).hover();
-    await expect(help(page)).toBeHidden({ timeout: 100 });
-    // 150 ms, and room for a busy machine.
-    await expect(help(page)).toBeVisible({ timeout: 1_000 });
+    await expect(help(page)).toBeVisible();
+    expect(await delay).toBeGreaterThan(140);
+    expect(await delay).toBeLessThan(600);
 
     await help(page).hover();
     await page.waitForTimeout(300);
