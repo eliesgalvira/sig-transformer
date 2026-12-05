@@ -2,52 +2,37 @@
   "name": "@sig-transformer/signal-workbench-solid",
   "version": "0.1.0",
   "private": true,
-  "description": "The Signal Workbench reactive graph, KaTeX legends and dual charts in Solid 2.",
-  "license": "0BSD",
+  "description": "Signal Workbench: the static Solid 2 site, with the waveform workbench and the exact NTT page.",
   "type": "module",
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "files": [
-    "dist"
-  ],
-  "exports": {
-    ".": {
-      "types": "./dist/source/index.d.ts",
-      "solid": "./dist/source/index.js",
-      "default": "./dist/index.js"
-    },
-    "./styles.css": "./dist/source/styles.css"
-  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && cp src/styles.css dist/source/styles.css",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "pnpm run build && pnpm run lint && pnpm run typecheck && pnpm run test"
+    "test:e2e": "playwright test",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run test:e2e"
   },
   "dependencies": {
     "@sig-transformer/solid-lightweight-charts": "workspace:*",
-    "katex": "0.19.1",
-    "pragma-dsp": "0.1.0-alpha.3"
-  },
-  "peerDependencies": {
     "@solidjs/web": "2.0.4",
+    "katex": "0.19.1",
     "lightweight-charts": "5.0.9",
+    "pragma-dsp": "0.1.0-alpha.3",
     "solid-js": "2.0.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.59.1",
     "@solidjs/vite-plugin": "3.0.1",
-    "@solidjs/web": "2.0.4",
     "@tailwindcss/vite": "4.3.5",
-    "@types/node": "^20",
-    "@vitest/browser-playwright": "4.1.11",
-    "lightweight-charts": "5.0.9",
+    "@types/node": "^20.19.43",
+    "@vitest/browser-playwright": "4.1.12",
+    "axe-core": "4.13.0",
     "playwright": "1.59.1",
-    "solid-js": "2.0.4",
     "tailwindcss": "4.3.5",
-    "typescript": "^5",
+    "typescript": "^5.9.3",
     "vite": "8.4.1",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }

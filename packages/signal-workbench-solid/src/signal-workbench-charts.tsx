@@ -5,9 +5,8 @@ import {
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
-  createSignal,
-  createUniqueId,
   onSettled,
+  refresh,
   Show,
   type Accessor,
 } from "solid-js";
@@ -19,18 +18,19 @@ import {
 } from "./chart-presentation.js";
 import { getInputFormula, getOutputFormula } from "./formulas.js";
 import { KatexFormula } from "./katex-formula.jsx";
-import { OutputTabs, outputTabId } from "./output-tabs.jsx";
+import { OUTPUT_LABELS, OutputPicker } from "./output-picker.jsx";
 import type { SignalWorkbench } from "./signal-workbench.js";
 
 const chartClass = "relative min-h-0 w-full flex-1";
 
+/** Reads the media query itself, so no signal mirrors what it already knows. */
 function createSmallScreenQuery(): Accessor<boolean> {
   const query = window.matchMedia("(width < 640px)");
-  const [matches, setMatches] = createSignal(query.matches);
+  const matches = createMemo(() => query.matches);
 
   onSettled(() => {
     const update = () => {
-      setMatches(query.matches);
+      void refresh(matches);
     };
     query.addEventListener("change", update);
     return () => {
@@ -39,6 +39,18 @@ function createSmallScreenQuery(): Accessor<boolean> {
   });
 
   return matches;
+}
+
+/** The plots are canvases, so this says in words what they show. */
+function describePoints(points: readonly NumericPoint[], unit: string): string {
+  const first = points[0];
+  const last = points.at(-1);
+  if (first === undefined || last === undefined) return "No points.";
+
+  const values = points.map(({ y }) => y);
+  const lowest = values.reduce((a, b) => Math.min(a, b));
+  const highest = values.reduce((a, b) => Math.max(a, b));
+  return `${points.length} points from ${formatCoordinate(first.x)} to ${formatCoordinate(last.x)} ${unit}, with values between ${formatValue(lowest)} and ${formatValue(highest)}.`;
 }
 
 function ChartLegend(props: {
@@ -70,22 +82,17 @@ export interface SignalWorkbenchChartsProps {
 export function SignalWorkbenchCharts(
   props: SignalWorkbenchChartsProps,
 ): JSX.Element {
-  const id = createUniqueId();
-  const tabsId = `${id}-output`;
-  const panelId = `${id}-panel`;
   const isSmallScreen = createSmallScreenQuery();
   const chartOptions = createMemo(() =>
     getChartOptions(props.workbench.theme(), isSmallScreen()),
   );
 
   return (
-    <div
-      data-workbench-theme={props.workbench.theme()}
-      class="relative flex h-full w-full flex-col gap-4 overflow-hidden p-4 pt-10"
-    >
+    <div class="relative flex h-full w-full flex-col gap-4 overflow-hidden p-4 pt-10">
       <NumericAreaChart
         role="group"
         aria-label="Sampled input signal"
+        aria-description={describePoints(props.workbench.input(), "seconds")}
         class={chartClass}
         data={props.workbench.input()}
         chartOptions={chartOptions()}
@@ -99,17 +106,15 @@ export function SignalWorkbenchCharts(
         )}
       </NumericAreaChart>
 
-      <OutputTabs
-        id={tabsId}
-        panelId={panelId}
+      <OutputPicker
         selected={props.workbench.outputType()}
         onSelect={props.workbench.selectOutput}
       />
 
       <NumericAreaChart
-        role="tabpanel"
-        id={panelId}
-        aria-labelledby={outputTabId(tabsId, props.workbench.outputType())}
+        role="group"
+        aria-label={`Transform output, ${OUTPUT_LABELS[props.workbench.outputType()].toLowerCase()}`}
+        aria-description={describePoints(props.workbench.output(), "hertz")}
         class={chartClass}
         data={props.workbench.output()}
         chartOptions={chartOptions()}

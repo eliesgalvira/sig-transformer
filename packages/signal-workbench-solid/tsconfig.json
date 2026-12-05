@@ -14,11 +14,11 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["node", "vite/client"],
     "noEmit": true,
+    "resolveJsonModule": true,
     "paths": {
-      // The current app, which the tests use as the reference implementation.
-      "@sig-transformer/solid-lightweight-charts": ["../solid-lightweight-charts/src/index.ts"],
-      "@/*": ["../../src/*"]
+      // Type-checks without building the chart package first.
+      "@sig-transformer/solid-lightweight-charts": ["../solid-lightweight-charts/src/index.ts"]
     }
   },
-  "include": ["src", "test", "*.config.ts"]
+  "include": ["src", "ntt", "test", "*.config.ts"]
 }

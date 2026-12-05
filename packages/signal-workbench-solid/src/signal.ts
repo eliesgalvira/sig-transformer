@@ -22,7 +22,7 @@ export interface CommittedSignal {
   readonly bandwidth: number;
 }
 
-type NumericField = Exclude<keyof CommittedSignal, "waveform">;
+export type NumericField = Exclude<keyof CommittedSignal, "waveform">;
 
 /** The same parameters as typed by the user, not yet validated. */
 export type SignalDraft = Readonly<Record<NumericField, string>> & {
@@ -49,7 +49,7 @@ export const DEFAULT_SIGNAL: CommittedSignal = {
   bandwidth: 4,
 };
 
-const LIMITS = {
+export const LIMITS = {
   start: { min: -50, max: -1 },
   end: { min: 1, max: 50 },
   amplitude: { min: -100, max: 100 },
@@ -58,7 +58,7 @@ const LIMITS = {
   interval: { min: 0.01, max: 0.1 },
 } as const;
 
-const MIN_BANDWIDTH = 0.1;
+export const MIN_BANDWIDTH = 0.1;
 const MAX_FFT_SIZE = 16_384;
 /** Used while the sampled range is incomplete or invalid. */
 const FALLBACK_MAX_BANDWIDTH = 50;
@@ -102,13 +102,10 @@ export function getMaxBandwidth(
 }
 
 function clampBandwidth(draft: SignalDraft): SignalDraft {
-  const bandwidth = Number.parseFloat(draft.bandwidth);
+  const maxBandwidth = getMaxBandwidth(draft);
 
-  return Number.isFinite(bandwidth)
-    ? {
-        ...draft,
-        bandwidth: String(Math.min(bandwidth, getMaxBandwidth(draft))),
-      }
+  return Number.parseFloat(draft.bandwidth) > maxBandwidth
+    ? { ...draft, bandwidth: String(maxBandwidth) }
     : draft;
 }
 

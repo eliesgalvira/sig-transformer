@@ -31,6 +31,20 @@ it("starts with the default signal already transformed", () => {
   });
 });
 
+it("restores a stored draft, signal and theme", () => {
+  const committed = { ...DEFAULT_SIGNAL, waveform: "cos" as const };
+  const draft = { ...toSignalDraft(committed), amplitude: "7" };
+  const { workbench, dispose } = createRoot((disposeRoot) => ({
+    workbench: createSignalWorkbench({ committed, draft, theme: "cream" }),
+    dispose: disposeRoot,
+  }));
+
+  expect(workbench.committedSignal()).toEqual(committed);
+  expect(workbench.draft()).toEqual(draft);
+  expect(workbench.theme()).toBe("cream");
+  dispose();
+});
+
 it("keeps the charts on the Committed Signal while the draft is edited", () => {
   withWorkbench((workbench) => {
     const { input, output } = workbench;
@@ -81,9 +95,12 @@ it("reports an invalid draft, keeps the results, then recovers", () => {
     expect(workbench.input()).toBe(input);
 
     workbench.editDraft({ interval: "0.1" });
-    workbench.generate();
     flush();
     expect(workbench.draftError()).toBeUndefined();
+    expect(workbench.input()).toBe(input);
+
+    workbench.generate();
+    flush();
     expect(workbench.input()).toHaveLength(401);
   });
 });

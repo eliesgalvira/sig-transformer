@@ -2,12 +2,12 @@ import { render } from "@solidjs/web";
 import { Errored, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { SignalWorkbenchCharts } from "../../src/signal-workbench-charts.jsx";
 import {
   createSignalWorkbench,
-  SignalWorkbenchCharts,
   type SignalWorkbench,
-} from "../../src/index.js";
-import "./styles.css";
+} from "../../src/signal-workbench.js";
+import "../../src/styles.css";
 
 let root: HTMLElement;
 let dispose: () => void;
@@ -48,8 +48,11 @@ afterEach(async () => {
 
 const inputChart = () =>
   page.getByRole("group", { name: "Sampled input signal" });
-const outputChart = (name: string) => page.getByRole("tabpanel", { name });
-const tab = (name: string) => page.getByRole("tab", { name });
+const outputChart = (name: string) =>
+  page.getByRole("group", { name: `Transform output, ${name.toLowerCase()}` });
+const option = (name: string) => page.getByRole("radio", { name });
+const choose = (name: string) =>
+  page.getByText(name, { exact: true }).click();
 
 interface Chart {
   element: () => Element;
@@ -122,7 +125,7 @@ describe("legends", () => {
     expect(legend(inputChart()).coordinate).toBe("20.00");
     expect(Number(legend(outputChart("Modulus")).value)).toBeCloseTo(1, 1);
 
-    await tab("Modulus").hover();
+    await page.getByText("Modulus", { exact: true }).hover();
     await frame();
     expect(legend(outputChart("Modulus")).coordinate).toBe("3.98");
   });
@@ -137,19 +140,17 @@ describe("legends", () => {
   });
 });
 
-describe("output tabs", () => {
-  it("switch the output chart without touching the canvases", async () => {
+describe("output picker", () => {
+  it("switches the output chart without touching the canvases", async () => {
     const before = canvases();
     const input = legend(inputChart());
 
-    await tab("Real").click();
-    await expect.element(tab("Real")).toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(tab("Modulus"))
-      .toHaveAttribute("aria-selected", "false");
+    await choose("Real");
+    await expect.element(option("Real")).toBeChecked();
+    await expect.element(option("Modulus")).not.toBeChecked();
     expect(legend(outputChart("Real")).latex).toContain(String.raw`\Re`);
 
-    await tab("Imaginary").click();
+    await choose("Imaginary");
     expect(legend(outputChart("Imaginary")).latex).toBe(
       String.raw`\Im(\mathcal{F}) = 0`,
     );
@@ -160,49 +161,38 @@ describe("output tabs", () => {
     expect(legend(inputChart())).toEqual(input);
   });
 
-  it("are one tab stop operated with the arrow keys, Home and End", async () => {
-    const list = page.getByRole("tablist", { name: "Transform output" });
-    await expect.element(list).toBeVisible();
-    const selected = () =>
-      root.querySelector("[role=tab][aria-selected=true]")?.textContent;
-    const press = async (key: string) => {
-      await userEvent.keyboard(`{${key}}`);
-      await frame();
-      expect(document.activeElement?.textContent).toBe(selected());
-      expect(root.querySelectorAll("[role=tab][tabindex='0']")).toHaveLength(1);
-      return selected();
-    };
+  it("returns to the modulus when a signal is generated", async () => {
+    await choose("Real");
+    workbench.generate();
+    flush();
 
-    await userEvent.tab();
-    expect(document.activeElement?.textContent).toBe("Modulus");
-
-    expect(await press("ArrowRight")).toBe("Real");
-    expect(await press("ArrowLeft")).toBe("Modulus");
-    expect(await press("ArrowLeft")).toBe("Imaginary");
-    expect(await press("Home")).toBe("Real");
-    expect(await press("End")).toBe("Modulus");
-    expect(workbench.outputType()).toBe("modulus");
+    await expect.element(option("Modulus")).toBeChecked();
   });
+});
 
-  it("control the chart they name", () => {
-    const panel = outputChart("Modulus").element();
-
-    for (const element of root.querySelectorAll("[role=tab]")) {
-      expect(element.getAttribute("aria-controls")).toBe(panel.id);
-    }
-    expect(panel.getAttribute("aria-labelledby")).toBe(
-      tab("Modulus").element().id,
+describe("descriptions", () => {
+  it("say in words what the canvases show", async () => {
+    const description = (chart: Chart) =>
+      chart.element().getAttribute("aria-description");
+    expect(description(inputChart())).toBe(
+      "4001 points from -20.00 to 20.00 seconds, with values between -0.217 and 1.000.",
     );
+    expect(description(outputChart("Modulus"))).toMatch(
+      /^327 points from -3\.98 to 3\.98 hertz/,
+    );
+
+    workbench.editDraft({ waveform: "cos", amplitude: "3" });
+    workbench.generate();
+    flush();
+    await frame();
+    expect(description(inputChart())).toContain("between -3.000 and 3.000");
   });
 });
 
 describe("theme", () => {
-  it("repaints the same canvases and restyles the legends", async () => {
+  it("repaints the same canvases", async () => {
     const before = canvases();
-    const text = () =>
-      getComputedStyle(part(inputChart(), "[data-legend=value]")).color;
     expect(background(inputChart())).toEqual([0x17, 0x18, 0x1f]);
-    expect(text()).toBe("rgb(245, 241, 250)");
 
     workbench.setTheme("cream");
     flush();
@@ -210,7 +200,6 @@ describe("theme", () => {
 
     expect(background(inputChart())).toEqual([0xf7, 0xef, 0xe2]);
     expect(background(outputChart("Modulus"))).toEqual([0xf7, 0xef, 0xe2]);
-    expect(text()).toBe("rgb(53, 44, 41)");
     expect(canvases()).toEqual(before);
 
     workbench.setTheme("dark");

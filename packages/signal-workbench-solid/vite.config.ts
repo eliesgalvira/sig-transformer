@@ -1,24 +1,45 @@
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import manifest from "./package.json" with { type: "json" };
 
-const external = Object.keys({
-  ...manifest.dependencies,
-  ...manifest.peerDependencies,
-});
+const themeScript = readFileSync(
+  new URL("./src/workbench-theme.js", import.meta.url),
+  "utf8",
+);
+
+/** Adds the scripts that both pages need before the app. */
+function pageScripts(): Plugin {
+  return {
+    name: "page-scripts",
+    transformIndexHtml: () => [
+      {
+        tag: "script",
+        attrs: { id: "workbench-theme" },
+        children: themeScript,
+        injectTo: "head-prepend",
+      },
+      // Vercel Web Analytics. The path exists only on its deployments.
+      ...(process.env.VERCEL === undefined
+        ? []
+        : [
+            {
+              tag: "script",
+              attrs: { defer: true, src: "/_vercel/insights/script.js" },
+              injectTo: "head" as const,
+            },
+          ]),
+    ],
+  };
+}
 
 export default defineConfig({
-  plugins: [solid(), tailwindcss()],
+  appType: "mpa",
+  plugins: [solid(), tailwindcss(), pageScripts()],
   build: {
-    minify: false,
-    lib: { entry: "src/index.ts", formats: ["es"], fileName: "index" },
-    rolldownOptions: {
-      external: (id) =>
-        external.some((name) => id === name || id.startsWith(`${name}/`)),
-    },
+    rolldownOptions: { input: ["index.html", "ntt/index.html"] },
   },
   test: {
     projects: [
@@ -40,12 +61,6 @@ export default defineConfig({
       },
       {
         extends: true,
-        // The current app, which the tests use as the reference implementation.
-        resolve: {
-          alias: {
-            "@": fileURLToPath(new URL("../../src", import.meta.url)),
-          },
-        },
         test: {
           name: "unit",
           include: ["test/unit/**/*.test.ts"],

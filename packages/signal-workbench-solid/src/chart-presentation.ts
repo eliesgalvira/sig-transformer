@@ -3,8 +3,8 @@ import type {
   NumericChartOptions,
 } from "@sig-transformer/solid-lightweight-charts";
 import { ColorType } from "lightweight-charts";
+import type { WorkbenchTheme } from "./workbench-storage.js";
 
-export type WorkbenchTheme = "dark" | "cream";
 
 interface ChartPalette {
   readonly text: string;

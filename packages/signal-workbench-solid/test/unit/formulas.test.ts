@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { getInputFormula, getOutputFormula } from "../../src/formulas.js";
 import { DEFAULT_SIGNAL, WAVEFORMS } from "../../src/signal.js";
 import { OUTPUT_TYPES } from "../../src/transform.js";
-import { reference } from "./reference.js";
 
 const cases = WAVEFORMS.flatMap((waveform) =>
   OUTPUT_TYPES.flatMap((outputType) =>
@@ -34,9 +33,20 @@ describe.each(cases)(
         expect(html).not.toContain("katex-error");
       }
     });
-
-    it("matches the current app", () => {
-      expect({ input, output }).toEqual(reference.formulas(signal, outputType));
-    });
   },
 );
+
+it("writes the parameters that the formulas name by value", () => {
+  const signal = { ...DEFAULT_SIGNAL, waveform: "exp" as const, amplitude: -1.5, end: 12.5 };
+
+  expect(getInputFormula(signal)).toContain("-1.5");
+  expect(getOutputFormula(signal, "modulus")).toContain("e^{12.5}");
+});
+
+it("drops the phase term when the signal is centered", () => {
+  const signal = { ...DEFAULT_SIGNAL, waveform: "square" as const };
+
+  expect(getOutputFormula({ ...signal, phase: 0.5 }, "real")).toContain("2\\pi f X");
+  expect(getOutputFormula(signal, "real")).not.toContain("2\\pi f X");
+  expect(getOutputFormula(signal, "imaginary")).toBe("\\Im(\\mathcal{F}) = 0");
+});
