@@ -187,10 +187,12 @@ export function NumericAreaChart(props: NumericAreaChartProps): JSX.Element {
 
   return (
     <div {...host}>
+      {/* The engine builds a table of canvases, which reads as empty cells. */}
       <div
         ref={(element) => {
           plot = element;
         }}
+        aria-hidden="true"
         style={{ width: "100%", height: "100%" }}
       />
       {props.children?.(activePoint)}
