@@ -397,7 +397,7 @@
       color 180ms ease,
       box-shadow 180ms ease;
 
-    @variant hover {
+    &:hover {
       transform: translateY(-1px);
       border-color: var(--wb-accent);
       background-color: var(--wb-accent-ghost);

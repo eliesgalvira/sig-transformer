@@ -16,7 +16,7 @@ export interface OutputPickerProps {
 /** Chooses which part of the transform the second chart shows. */
 export function OutputPicker(props: OutputPickerProps): JSX.Element {
   return (
-    <fieldset class="wb-panel z-10 my-2 inline-flex min-h-8 w-fit max-w-full shrink-0 flex-wrap items-center justify-center border p-0.5">
+    <fieldset class="wb-panel z-10 my-2 inline-flex h-8 w-fit shrink-0 items-center justify-center border p-0.5 max-[19rem]:h-auto max-[19rem]:flex-wrap">
       <legend class="sr-only">Transform output</legend>
       <For each={OUTPUT_TYPES}>
         {(outputType) => (
