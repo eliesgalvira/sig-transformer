@@ -2,7 +2,7 @@
 
 This experiment proves, in Bend 2, that a direct DFT and a radix-2 butterfly network over the field Z_17 return the same vector for every input. It then compiles the proven code to JavaScript and exports a JSON manifest that a UI can draw from.
 
-The Solid pilot renders both compiled transforms and the proof tree. From packages/signal-workbench-solid run `nix shell nixpkgs#pnpm --command pnpm exec vite` and open `/ntt/`.
+The site renders the compiled transforms, the butterfly network and the proof tree at `/ntt/`. Run `pnpm dev` in the repository root to see it.
 
 ## The result
 

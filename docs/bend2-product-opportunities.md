@@ -59,7 +59,7 @@ HVM4 is a separate project from Bend 2. Nothing in Bend 2.0.39 targets it.
 
 ### The app
 
-The current computation is synchronous, floating-point, and small enough to stay in the browser. It samples the built-in waveforms, zero-pads to a power of two, computes one FFT, and derives real, imaginary and magnitude views in [`computations.ts`](../src/lib/fft/computations.ts). Validation limits the padded size to 16,384 in [`model.ts`](../src/features/signal-workbench/model.ts).
+The current computation is synchronous, floating-point, and small enough to stay in the browser. It samples the built-in waveforms, zero-pads to a power of two, computes one FFT, and derives real, imaginary and magnitude views in [`transform.ts`](../packages/signal-workbench-solid/src/transform.ts). Validation limits the padded size to 16,384 in [`signal.ts`](../packages/signal-workbench-solid/src/signal.ts).
 
 ## The pilot
 
@@ -89,7 +89,7 @@ Artifacts:
 
 ### The butterfly that proves itself
 
-**Status: piloted.**
+**Status: on the site, at `/ntt/`.** The vector is chosen from the eight examples; typing one is still to come.
 
 The user chooses a length-8 vector. The app shows the direct DFT and the radix-2 NTT producing the same output. Clicking a butterfly opens the lemma that justifies it. Collapsing all butterflies reveals the global theorem.
 
@@ -221,7 +221,7 @@ Three practical points:
 
 Interactive counterexample searches need a process boundary. Expose named experiments and validated parameters; do not accept source code. Run each job with memory and time limits, and record the compiler version with every artifact.
 
-This is not planned. The app itself moves to Solid 2 without Effect, as decided in #35, and a worker would be a separate service.
+This is not planned. The site is static and has no server, and a worker would be a separate service.
 
 ### Browser execution
 
@@ -307,7 +307,7 @@ The September snapshot defined success in six steps.
 | 3. Define one radix-2 transform | done: `ntt8` |
 | 4. Prove both functions equal for every length-8 input | done: `dft8_eq_ntt8`, and for every valid root |
 | 5. Export one example, the theorem status and any reduction statistics as JSON | done: eight examples, seven headline laws and 48 lemmas. Bend 2 has no reduction statistics; the reference-reducer counts for the HVM4 variant are included and labelled |
-| 6. Render the two outputs and proof tree in a throwaway Solid route | not done |
+| 6. Render the two outputs and proof tree in a throwaway Solid route | done, and kept: the site's `/ntt/` page also shows the network, the law behind each butterfly and the invalid root |
 
 Its three success criteria:
 
@@ -317,7 +317,6 @@ Its three success criteria:
 
 ## Next
 
-1. Render the manifest in a throwaway Solid route: the network, the induction tree, one example, and the invalid-root mode.
-2. Prove the inverse round trip, the one claim the pilot only tests.
-3. Add linearity as the first law of the switchboard, on top of `FIELD.bend`.
-4. Build HVM4, run `variant3-taelin-superposition.hvm` natively, and put its statistics next to the reference counts.
+1. Prove the inverse round trip, the one claim the pilot only tests.
+2. Add linearity as the first law of the switchboard, on top of `FIELD.bend`.
+3. Build HVM4, run `variant3-taelin-superposition.hvm` natively, and put its statistics next to the reference counts.
