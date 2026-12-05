@@ -1,31 +1,36 @@
-# @sig-transformer/signal-workbench-solid
+# The Signal Workbench site
 
-The Signal Workbench in Solid 2: a synchronous reactive graph from Signal Draft
-to Committed Signal to transform, and the two charts with KaTeX legends. The
-Next app in the repository root remains the visual and numerical reference until
-a Solid app replaces it.
+Two static pages that share a shell, a theme and one localStorage document.
 
-```tsx
-const workbench = createSignalWorkbench();
+## The graph
 
-<SignalWorkbenchCharts workbench={workbench} />;
+Everything the workbench shows derives synchronously from five signals in `src/signal-workbench.ts`:
 
-workbench.editDraft({ waveform: "cos", frequency: "2" });
-workbench.generate();
+```text
+draft ──► field labels, help and limits
+  │ generate() ──► draftError, when the draft is refused
+  ▼
+committedSignal ──► samples and spectrum ──► selected points ──► charts
+                └─► formulas                      ▲
+outputType ───────────────────────────────────────┘
+theme ──► document attribute and chart palettes
 ```
 
-- `generate()` either commits the draft or sets `draftError` and keeps the
-  current charts. Call it from event handlers.
-- Nothing is persisted. The consuming app owns storage.
-- The stylesheet expects Tailwind 4:
+Each chart adds its own cursor. Popovers, the active option of the waveform list and the `<details>` of the proof are the browser's state, not signals.
 
-  ```css
-  @import "tailwindcss";
-  @import "@sig-transformer/signal-workbench-solid/styles.css";
-  ```
+## Pieces
 
-- `test/unit/reference.ts` compares this package with the Next app. Delete it,
-  and the assertions that use it, together with that app.
+| Files in `src` | What they own |
+| --- | --- |
+| `workbench-storage.ts`, `bind-theme.ts`, `workbench-theme.js` | The stored document, the theme attribute, and the script that applies the theme before the first paint |
+| `anchored-surface.ts` | What the three popovers share beyond what the browser does |
+| `workbench-menu.tsx`, `waveform-select.tsx`, `parameter-help.tsx`, `output-picker.tsx` | The four controls |
+| `function-generator.tsx`, `field-policy.ts` | The form and what each field says and allows |
+| `signal-workbench-charts.tsx`, `chart-presentation.ts`, `formulas.ts` | The two charts and their KaTeX legends |
+| `styles.css` | The tokens of both themes, and the placement of the popovers |
 
-Build `@sig-transformer/solid-lightweight-charts` first, or run
-`pnpm check:packages` from the repository root, which does both in order.
+`ntt/` is the second page. `network.ts` reads the manifest that `experiments/bend2-ntt` generates, and `transforms.ts` guards the compiled module.
+
+## Fonts
+
+`src/fonts/geist-mono-latin.woff2` is the Latin subset of Geist Mono that Google Fonts serves to desktop browsers. It is licensed under the [OFL](src/fonts/OFL.txt).

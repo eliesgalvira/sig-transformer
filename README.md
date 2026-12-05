@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Signal Workbench
 
-## Getting Started
+Configure a sampled waveform, generate it, and inspect its Fourier transform. The site also has an exact counterpart at `/ntt/`: a length-8 transform modulo 17, where the fast network is proved equal to the direct sum in Bend 2 and both run in the page.
 
-First, run the development server:
+It is a static site, built with Vite and Solid 2. The transforms run in the browser and nothing leaves it.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Run it
+
+```sh
+pnpm install
+pnpm dev       # development server, with /ntt/ next to the workbench
+pnpm build     # packages/signal-workbench-solid/dist
+pnpm preview   # serves that build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Check it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+pnpm check        # types, lint, unit, browser and end-to-end tests
+pnpm check:bend   # the proofs, which need Bend 2.0.39
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The browser tests need the browsers of the pinned Playwright version. Install them with `pnpm --filter @sig-transformer/signal-workbench-solid exec playwright install`, or point `PLAYWRIGHT_BROWSERS_PATH` at an existing copy. On NixOS that copy is `nixpkgs#playwright-driver.browsers`, when its version matches.
 
-## Learn More
+## Layout
 
-To learn more about Next.js, take a look at the following resources:
+| Path | What it is |
+| --- | --- |
+| [`packages/signal-workbench-solid`](packages/signal-workbench-solid/README.md) | The site |
+| [`packages/solid-lightweight-charts`](packages/solid-lightweight-charts/README.md) | The chart component |
+| [`experiments/bend2-ntt`](experiments/bend2-ntt/README.md) | The Bend 2 proofs behind `/ntt/` |
+| [`docs`](docs/bend2-product-opportunities.md) | Where the proofs could take the product |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## To do
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## TODO
-
-- [] Reload charts when viewport size changes to always force correct layout
-  - if you change to mobile phone layout through dev tools, you'll see the bug
-- [] Let users paste an array of numbers and see the FFT result live
+- Let users paste an array of numbers and see its transform.

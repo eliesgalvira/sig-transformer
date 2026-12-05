@@ -1,21 +1,28 @@
-<!-- effect-solutions:start -->
+# Signal Workbench
 
-## Effect Best Practices
+A static site with two pages, built with Vite and Solid 2. There is no server and no asynchronous state. `GLOSSARY.md` defines the domain words and `PRODUCT.md` the product.
 
-**IMPORTANT:** Always consult effect-solutions before writing Effect code.
+- `packages/signal-workbench-solid`: the site. `/` is the workbench and `/ntt/` the exact transform.
+- `packages/solid-lightweight-charts`: `NumericAreaChart`, which owns the chart engine and knows nothing about the site.
+- `experiments/bend2-ntt`: the Bend 2 proofs, and the generated module and manifest that `/ntt/` imports.
 
-1. Run `effect-solutions list` to see available guides
-2. Run `effect-solutions show <topic>...` for relevant patterns (supports multiple topics)
-3. Search `~/.local/share/effect-solutions/effect` for real implementations
+## Solid 2
 
-Topics: quick-start, project-setup, tsconfig, basics, services-and-layers, data-modeling, error-handling, config, testing, cli.
+Solid 2 is not React and not Solid 1. Read `packages/signal-workbench-solid/node_modules/solid-js/CHEATSHEET.md` before writing components.
 
-Never guess at Effect patterns - check the guide first.
+## State
 
-## Local Effect Source
+- The workbench has five writable signals, all in `signal-workbench.ts`: draft, Committed Signal, draft error, output type and theme. Everything else is a memo.
+- Each state has one owner. The browser owns whether a popover is open, the media query owns the viewport, and `workbench-storage.ts` is the only reader and writer of the single localStorage document.
+- Do not add loading states, async memos or a second storage.
 
-The Effect v4 repository is cloned to `~/.local/share/effect-solutions/effect` for reference.
-Use this to explore APIs, find usage examples, and understand implementation
-details when the documentation isn't enough.
+## Interface
 
-<!-- effect-solutions:end -->
+- **Browser support:** use Baseline features and, with a clean fallback in CSS, newer ones such as anchor positioning. No polyfills.
+- The controls are native elements, popovers and the few ARIA patterns the site needs. Do not add a UI library.
+- Colors are the `--wb-*` tokens in `styles.css`. A change to one changes both pages.
+- Target WCAG AA. `test/e2e` holds the keyboard, focus and dismissal contracts and runs in Chromium, Firefox and WebKit.
+
+## Checks
+
+`pnpm check` runs types, lint, unit, browser and end-to-end tests over both packages. `pnpm check:bend` verifies the proofs and needs Bend 2.
