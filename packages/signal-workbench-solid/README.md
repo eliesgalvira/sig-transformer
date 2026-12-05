@@ -16,13 +16,13 @@ outputType ───────────────────────
 theme ──► document attribute and chart palettes
 ```
 
-Each chart adds its own cursor. Popovers, the active option of the waveform list and the `<details>` of the proof are the browser's state, not signals.
+Each chart adds its own cursor. Whether a popover or a step of the proof is open is the browser's state, not a signal. The active option of the waveform list lives in the trigger's `aria-activedescendant`, which only `waveform-select.tsx` writes.
 
 ## Pieces
 
 | Files in `src` | What they own |
 | --- | --- |
-| `workbench-storage.ts`, `bind-theme.ts`, `workbench-theme.js` | The stored document, the theme attribute, and the script that applies the theme before the first paint |
+| `workbench-storage.ts`, `bind-theme.ts`, `workbench-theme.js` | The stored document, the theme attribute, and the script that applies the theme before the first paint. Each part of the document is stored only by the action that changes it, because other tabs store theirs |
 | `anchored-surface.ts` | What the three popovers share beyond what the browser does |
 | `workbench-menu.tsx`, `waveform-select.tsx`, `parameter-help.tsx`, `output-picker.tsx` | The four controls |
 | `function-generator.tsx`, `field-policy.ts` | The form and what each field says and allows |

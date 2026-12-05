@@ -6,27 +6,40 @@ import {
   type WorkbenchTheme,
 } from "./workbench-storage.js";
 
-/** Reflects the theme in the document and in storage, and follows other tabs. */
+/**
+ * Reflects the theme in the document and follows what other tabs and pages
+ * store. Returns what the theme switch calls, which is all that stores it.
+ */
 export function bindTheme(
   theme: Accessor<WorkbenchTheme>,
   setTheme: (theme: WorkbenchTheme) => void,
-): void {
+): (theme: WorkbenchTheme) => void {
   createEffect(
     theme,
     (next) => {
       document.documentElement.dataset.workbenchTheme = next;
-      saveWorkbench({ theme: next });
     },
     { defer: true },
   );
 
   onSettled(() => {
-    const follow = (event: StorageEvent) => {
+    const followStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) setTheme(readWorkbench().theme);
     };
-    window.addEventListener("storage", follow);
+    // A page in the back/forward cache may have missed the storage event.
+    const followHistory = (event: PageTransitionEvent) => {
+      if (event.persisted) setTheme(readWorkbench().theme);
+    };
+    window.addEventListener("storage", followStorage);
+    window.addEventListener("pageshow", followHistory);
     return () => {
-      window.removeEventListener("storage", follow);
+      window.removeEventListener("storage", followStorage);
+      window.removeEventListener("pageshow", followHistory);
     };
   });
+
+  return (next) => {
+    setTheme(next);
+    saveWorkbench({ theme: next });
+  };
 }

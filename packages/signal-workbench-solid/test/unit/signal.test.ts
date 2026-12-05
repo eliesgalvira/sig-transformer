@@ -73,6 +73,8 @@ describe("the bandwidth limit", () => {
   it("does not move while the sampled range is incomplete", () => {
     expect(getMaxBandwidth({ ...draft, interval: "" })).toBe(50);
     expect(getMaxBandwidth({ ...draft, start: "-" })).toBe(50);
+    expect(getMaxBandwidth({ ...draft, start: "20" })).toBe(50);
+    expect(getMaxBandwidth({ ...draft, start: "30" })).toBe(50);
   });
 
   it("lowers a bandwidth that a wider interval no longer allows", () => {

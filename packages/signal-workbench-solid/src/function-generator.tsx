@@ -46,6 +46,7 @@ function NumberField(props: NumberFieldProps): JSX.Element {
         type="number"
         id={props.field}
         name={props.field}
+        required
         min={props.policy.min}
         max={props.policy.max}
         step={props.policy.step}
@@ -129,6 +130,8 @@ export function FunctionGenerator(props: FunctionGeneratorProps): JSX.Element {
         </Show>
       </div>
       <form
+        // The stored draft fills the fields, not the browser's memory of them.
+        autocomplete="off"
         aria-labelledby="generator-title"
         class="flex flex-1 flex-col justify-between"
         onSubmit={(event) => {

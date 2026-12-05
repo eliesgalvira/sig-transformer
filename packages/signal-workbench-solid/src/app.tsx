@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect } from "solid-js";
+import { createEffect, Errored } from "solid-js";
 import { bindTheme } from "./bind-theme.js";
 import { FunctionGenerator } from "./function-generator.jsx";
 import { SignalWorkbenchCharts } from "./signal-workbench-charts.jsx";
@@ -36,13 +36,20 @@ function InfoCard(props: {
 
 export function App(): JSX.Element {
   const workbench = createSignalWorkbench(readWorkbench());
-  bindTheme(workbench.theme, workbench.setTheme);
+  const changeTheme = bindTheme(workbench.theme, workbench.setTheme);
+  // Apart, so that editing here does not store this tab's signal over another's.
   createEffect(
-    () => ({
-      draft: workbench.draft(),
-      committed: workbench.committedSignal(),
-    }),
-    saveWorkbench,
+    workbench.draft,
+    (draft) => {
+      saveWorkbench({ draft });
+    },
+    { defer: true },
+  );
+  createEffect(
+    workbench.committedSignal,
+    (committed) => {
+      saveWorkbench({ committed });
+    },
     { defer: true },
   );
 
@@ -52,7 +59,7 @@ export function App(): JSX.Element {
       title="Signal Workbench"
       subtitle="// signal transformer tool by Elies"
       theme={workbench.theme()}
-      onThemeChange={workbench.setTheme}
+      onThemeChange={changeTheme}
       footer={
         <p>
           Charts made with{" "}
@@ -88,7 +95,15 @@ export function App(): JSX.Element {
             </h2>
             <div class="relative z-10 flex min-h-0 w-full flex-1 flex-col overflow-hidden">
               <div class="wb-scanlines pointer-events-none absolute inset-0 z-20 opacity-25" />
-              <SignalWorkbenchCharts workbench={workbench} />
+              <Errored
+                fallback={(error) => (
+                  <p role="alert" class="p-4 pt-10 font-mono text-xs">
+                    The charts cannot show this signal. {String(error())}
+                  </p>
+                )}
+              >
+                <SignalWorkbenchCharts workbench={workbench} />
+              </Errored>
             </div>
           </div>
         </section>

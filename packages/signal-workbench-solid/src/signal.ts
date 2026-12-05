@@ -59,7 +59,6 @@ export const LIMITS = {
 } as const;
 
 export const MIN_BANDWIDTH = 0.1;
-const MAX_FFT_SIZE = 16_384;
 /** Used while the sampled range is incomplete or invalid. */
 const FALLBACK_MAX_BANDWIDTH = 50;
 
@@ -84,16 +83,13 @@ export function getMaxBandwidth(
   const end = Number.parseFloat(range.end);
   const interval = Number.parseFloat(range.interval);
 
-  if (
-    !Number.isFinite(start) ||
-    !Number.isFinite(end) ||
-    !Number.isFinite(interval) ||
-    interval <= 0
-  ) {
+  const samples = Math.ceil((end - start) / interval);
+
+  // Also false when any of the three is not a number.
+  if (!(interval > 0 && samples > 0 && samples < Infinity)) {
     return FALLBACK_MAX_BANDWIDTH;
   }
 
-  const samples = Math.ceil((end - start) / interval);
   return (
     Math.floor(
       (10 * (samples - Math.round(samples / 2))) / (samples * interval),
@@ -167,13 +163,6 @@ export function findSignalError(signal: CommittedSignal): SignalDraftError | und
     return {
       field: "bandwidth",
       message: `bandwidth must be between ${MIN_BANDWIDTH} and ${maxBandwidth}.`,
-    };
-  }
-
-  if (countSamples(signal) > MAX_FFT_SIZE) {
-    return {
-      field: "interval",
-      message: "The selected range and interval generate too many samples.",
     };
   }
 
