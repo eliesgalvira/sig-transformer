@@ -6,13 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run test:e2e"
+    "check": "pnpm run lint && pnpm run test && pnpm run build && pnpm run test:e2e"
   },
   "dependencies": {
     "@sig-transformer/solid-lightweight-charts": "workspace:*",

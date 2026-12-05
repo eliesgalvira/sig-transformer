@@ -172,20 +172,17 @@ describe("output picker", () => {
 
 describe("descriptions", () => {
   it("say in words what the canvases show", async () => {
-    const description = (chart: Chart) =>
-      chart.element().getAttribute("aria-description");
-    expect(description(inputChart())).toBe(
-      "4001 points from -20.00 to 20.00 seconds, with values between -0.217 and 1.000.",
-    );
-    expect(description(outputChart("Modulus"))).toMatch(
-      /^327 points from -3\.98 to 3\.98 hertz/,
-    );
+    const status = page.getByRole("status");
+    await expect
+      .element(status)
+      .toHaveTextContent(
+        "Input: 4001 points from -20.00 to 20.00 seconds, with values between -0.217 and 1.000. Modulus output: 327 points from -3.98 to 3.98 hertz, with values between 0.000 and 1.024.",
+      );
 
     workbench.editDraft({ waveform: "cos", amplitude: "3" });
     workbench.generate();
     flush();
-    await frame();
-    expect(description(inputChart())).toContain("between -3.000 and 3.000");
+    await expect.element(status).toHaveTextContent("between -3.000 and 3.000");
   });
 });
 

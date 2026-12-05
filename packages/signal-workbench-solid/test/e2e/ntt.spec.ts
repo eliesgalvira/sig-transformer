@@ -69,6 +69,7 @@ test("shows where the invalid root goes wrong", async ({ page }) => {
 
   await expect(table.getByRole("row").filter({ hasText: "differs" })).toHaveCount(4);
   await expect(page.getByText("4^4 is 1 and has to be 16")).toBeVisible();
+  await expect(page.getByText("bend PROOF.bend --verdict", { exact: true })).toBeVisible();
 });
 
 test("the two pages link to each other", async ({ page }) => {

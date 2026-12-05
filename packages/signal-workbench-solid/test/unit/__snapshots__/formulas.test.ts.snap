@@ -1,0 +1,258 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`are the formulas that were checked against the first app 1`] = `
+{
+  "cos, imaginary, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\sin(\\varphi)",
+  ],
+  "cos, imaginary, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "\\Im(\\mathcal{F}) = 0",
+  ],
+  "cos, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\sin(\\varphi)",
+  ],
+  "cos, modulus, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "|\\mathcal{F}| = \\frac{|A|}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "cos, modulus, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "|\\mathcal{F}| = \\frac{|A|}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "cos, modulus, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "|\\mathcal{F}| = \\frac{|A|}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "cos, real, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\cos(\\varphi)",
+  ],
+  "cos, real, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "cos, real, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\cos(\\varphi)",
+  ],
+  "exp, imaginary, phase -2": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "\\Im(\\mathcal{F})",
+  ],
+  "exp, imaginary, phase 0": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "\\Im(\\mathcal{F})",
+  ],
+  "exp, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "\\Im(\\mathcal{F})",
+  ],
+  "exp, modulus, phase -2": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "|\\mathcal{F}| = e^{12.5}\\cdot \\frac{1}{2\\pi |f|+1}",
+  ],
+  "exp, modulus, phase 0": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "|\\mathcal{F}| = e^{12.5}\\cdot \\frac{1}{2\\pi |f|+1}",
+  ],
+  "exp, modulus, phase 0.5": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "|\\mathcal{F}| = e^{12.5}\\cdot \\frac{1}{2\\pi |f|+1}",
+  ],
+  "exp, real, phase -2": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "\\Re(\\mathcal{F})",
+  ],
+  "exp, real, phase 0": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "\\Re(\\mathcal{F})",
+  ],
+  "exp, real, phase 0.5": [
+    "\\textbf{x}[n] = -1.5\\cdot e^{nT}",
+    "\\Re(\\mathcal{F})",
+  ],
+  "sign, imaginary, phase -2": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "\\Im(\\mathcal{F}) = -\\frac{2}{f}",
+  ],
+  "sign, imaginary, phase 0": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "\\Im(\\mathcal{F}) = -\\frac{2}{f}",
+  ],
+  "sign, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "\\Im(\\mathcal{F}) = -\\frac{2}{f}",
+  ],
+  "sign, modulus, phase -2": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "|\\mathcal{F}| = \\left| \\frac{2}{f} \\right|",
+  ],
+  "sign, modulus, phase 0": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "|\\mathcal{F}| = \\left| \\frac{2}{f} \\right|",
+  ],
+  "sign, modulus, phase 0.5": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "|\\mathcal{F}| = \\left| \\frac{2}{f} \\right|",
+  ],
+  "sign, real, phase -2": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "\\Re(\\mathcal{F}) = 0",
+  ],
+  "sign, real, phase 0": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "\\Re(\\mathcal{F}) = 0",
+  ],
+  "sign, real, phase 0.5": [
+    "\\textbf{x}[n] = \\frac{nT}{|nT|} \\forall n \\neq 0",
+    "\\Re(\\mathcal{F}) = 0",
+  ],
+  "sin, imaginary, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\sin(\\varphi)",
+  ],
+  "sin, imaginary, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]",
+  ],
+  "sin, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\sin(\\varphi)",
+  ],
+  "sin, modulus, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "|\\mathcal{F}| = \\frac{|A|}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "sin, modulus, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "|\\mathcal{F}| = \\frac{|A|}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "sin, modulus, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "|\\mathcal{F}| = \\frac{|A|}{2}[\\delta (f + f_0) + \\delta (f - f_0)]",
+  ],
+  "sin, real, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\cos(\\varphi)",
+  ],
+  "sin, real, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "\\Re(\\mathcal{F}) = 0",
+  ],
+  "sin, real, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\cos(\\varphi)",
+  ],
+  "sinc, imaginary, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "\\Im(\\mathcal{F}) = -A \\cdot \\Pi\\left(\\frac{f}{f_0}\\right)\\sin(2\\pi f \\varphi)",
+  ],
+  "sinc, imaginary, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "\\Im(\\mathcal{F}) = 0",
+  ],
+  "sinc, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "\\Im(\\mathcal{F}) = -A \\cdot \\Pi\\left(\\frac{f}{f_0}\\right)\\sin(2\\pi f \\varphi)",
+  ],
+  "sinc, modulus, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "|\\mathcal{F}| = |A| \\cdot \\Pi \\left(\\frac{f}{f_0}\\right)",
+  ],
+  "sinc, modulus, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "|\\mathcal{F}| = |A| \\cdot \\Pi \\left(\\frac{f}{f_0}\\right)",
+  ],
+  "sinc, modulus, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "|\\mathcal{F}| = |A| \\cdot \\Pi \\left(\\frac{f}{f_0}\\right)",
+  ],
+  "sinc, real, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "\\Re(\\mathcal{F}) = A \\cdot \\Pi\\left(\\frac{f}{f_0}\\right)\\cos(2\\pi f \\varphi)",
+  ],
+  "sinc, real, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "\\Re(\\mathcal{F}) = A \\cdot \\Pi\\left(\\frac{f}{f_0}\\right)",
+  ],
+  "sinc, real, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
+    "\\Re(\\mathcal{F}) = A \\cdot \\Pi\\left(\\frac{f}{f_0}\\right)\\cos(2\\pi f \\varphi)",
+  ],
+  "square, imaginary, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "\\Im(\\mathcal{F}) = -A \\cdot P\\text{sinc}(Pf)\\sin(2\\pi f X)",
+  ],
+  "square, imaginary, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "\\Im(\\mathcal{F}) = 0",
+  ],
+  "square, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "\\Im(\\mathcal{F}) = -A \\cdot P\\text{sinc}(Pf)\\sin(2\\pi f X)",
+  ],
+  "square, modulus, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "|\\mathcal{F}| = |A| \\cdot P|\\text{sinc}(Pf)|",
+  ],
+  "square, modulus, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "|\\mathcal{F}| = |A| \\cdot P|\\text{sinc}(Pf)|",
+  ],
+  "square, modulus, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "|\\mathcal{F}| = |A| \\cdot P|\\text{sinc}(Pf)|",
+  ],
+  "square, real, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "\\Re(\\mathcal{F}) = A \\cdot P\\text{sinc}(Pf)\\cos(2\\pi f X)",
+  ],
+  "square, real, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "\\Re(\\mathcal{F}) = A \\cdot P\\text{sinc}(Pf)",
+  ],
+  "square, real, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\Pi \\left(\\frac{nT-X}{P}\\right)",
+    "\\Re(\\mathcal{F}) = A \\cdot P\\text{sinc}(Pf)\\cos(2\\pi f X)",
+  ],
+  "triangle, imaginary, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "\\Im(\\mathcal{F}) = -A \\cdot P\\text{sinc}^2(Pf)\\sin(2\\pi f X)",
+  ],
+  "triangle, imaginary, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "\\Im(\\mathcal{F}) = 0",
+  ],
+  "triangle, imaginary, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "\\Im(\\mathcal{F}) = -A \\cdot P\\text{sinc}^2(Pf)\\sin(2\\pi f X)",
+  ],
+  "triangle, modulus, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "|\\mathcal{F}| = |A| \\cdot P\\text{sinc}^2(Pf)",
+  ],
+  "triangle, modulus, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "|\\mathcal{F}| = |A| \\cdot P\\text{sinc}^2(Pf)",
+  ],
+  "triangle, modulus, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "|\\mathcal{F}| = |A| \\cdot P\\text{sinc}^2(Pf)",
+  ],
+  "triangle, real, phase -2": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "\\Re(\\mathcal{F}) = A \\cdot P\\text{sinc}^2(Pf)\\cos(2\\pi f X)",
+  ],
+  "triangle, real, phase 0": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "\\Re(\\mathcal{F}) = A \\cdot P\\text{sinc}^2(Pf)",
+  ],
+  "triangle, real, phase 0.5": [
+    "\\textbf{x}[n] = A \\cdot \\Lambda \\left(\\frac{nT-X}{2P}\\right)",
+    "\\Re(\\mathcal{F}) = A \\cdot P\\text{sinc}^2(Pf)\\cos(2\\pi f X)",
+  ],
+}
+`;

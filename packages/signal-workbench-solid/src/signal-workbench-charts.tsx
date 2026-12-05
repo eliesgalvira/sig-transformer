@@ -92,7 +92,6 @@ export function SignalWorkbenchCharts(
       <NumericAreaChart
         role="group"
         aria-label="Sampled input signal"
-        aria-description={describePoints(props.workbench.input(), "seconds")}
         class={chartClass}
         data={props.workbench.input()}
         chartOptions={chartOptions()}
@@ -114,7 +113,6 @@ export function SignalWorkbenchCharts(
       <NumericAreaChart
         role="group"
         aria-label={`Transform output, ${OUTPUT_LABELS[props.workbench.outputType()].toLowerCase()}`}
-        aria-description={describePoints(props.workbench.output(), "hertz")}
         class={chartClass}
         data={props.workbench.output()}
         chartOptions={chartOptions()}
@@ -130,6 +128,12 @@ export function SignalWorkbenchCharts(
           />
         )}
       </NumericAreaChart>
+
+      <p role="status" class="sr-only">
+        Input: {describePoints(props.workbench.input(), "seconds")}{" "}
+        {OUTPUT_LABELS[props.workbench.outputType()]} output:{" "}
+        {describePoints(props.workbench.output(), "hertz")}
+      </p>
     </div>
   );
 }

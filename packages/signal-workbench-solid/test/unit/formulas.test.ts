@@ -36,6 +36,20 @@ describe.each(cases)(
   },
 );
 
+it("are the formulas that were checked against the first app", () => {
+  expect(
+    Object.fromEntries(
+      cases.map(({ waveform, outputType, phase }) => {
+        const signal = { ...DEFAULT_SIGNAL, waveform, phase, amplitude: -1.5, end: 12.5 };
+        return [
+          `${waveform}, ${outputType}, phase ${phase}`,
+          [getInputFormula(signal), getOutputFormula(signal, outputType)],
+        ];
+      }),
+    ),
+  ).toMatchSnapshot();
+});
+
 it("writes the parameters that the formulas name by value", () => {
   const signal = { ...DEFAULT_SIGNAL, waveform: "exp" as const, amplitude: -1.5, end: 12.5 };
 

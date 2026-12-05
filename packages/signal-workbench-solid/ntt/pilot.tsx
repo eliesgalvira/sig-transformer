@@ -44,7 +44,7 @@ function Panel(props: {
     >
       <h2
         id={props.id}
-        class="wb-accent absolute top-0 left-4 rounded-b-[8px] border-x border-b border-(--wb-border) bg-(--wb-accent-soft) px-2 py-1 font-bold tracking-widest uppercase"
+        class="wb-accent-strong absolute top-0 left-4 rounded-b-[8px] border-x border-b border-(--wb-border) bg-(--wb-accent-soft) px-2 py-1 font-bold tracking-widest uppercase"
       >
         {props.title}
       </h2>
@@ -63,38 +63,41 @@ function ComparisonTable(props: {
   readonly secondOutput: readonly number[];
 }): JSX.Element {
   return (
-    <table class="wb-table w-full">
-      <caption class="sr-only">{props.caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col">k</th>
-          <th scope="col">Input</th>
-          <th scope="col">{props.first}</th>
-          <th scope="col">{props.second}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <For each={props.input} keyed={false}>
-          {(value, k) => (
-            <tr
-              class={{
-                "is-different": props.firstOutput[k] !== props.secondOutput[k],
-              }}
-            >
-              <th scope="row">{k}</th>
-              <td>{value()}</td>
-              <td>{props.firstOutput[k]}</td>
-              <td>
-                {props.secondOutput[k]}
-                <Show when={props.firstOutput[k] !== props.secondOutput[k]}>
-                  <span class="sr-only"> (differs)</span>
-                </Show>
-              </td>
-            </tr>
-          )}
-        </For>
-      </tbody>
-    </table>
+    // Enlarged text can need more than a phone's width.
+    <div class="overflow-x-auto">
+      <table class="wb-table w-full">
+        <caption class="sr-only">{props.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">k</th>
+            <th scope="col">Input</th>
+            <th scope="col">{props.first}</th>
+            <th scope="col">{props.second}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={props.input} keyed={false}>
+            {(value, k) => (
+              <tr
+                class={{
+                  "is-different": props.firstOutput[k] !== props.secondOutput[k],
+                }}
+              >
+                <th scope="row">{k}</th>
+                <td>{value()}</td>
+                <td>{props.firstOutput[k]}</td>
+                <td>
+                  {props.secondOutput[k]}
+                  <Show when={props.firstOutput[k] !== props.secondOutput[k]}>
+                    <span class="sr-only"> (differs)</span>
+                  </Show>
+                </td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -172,6 +175,8 @@ function Network(props: {
                         name="butterfly"
                         value={butterfly.id}
                         checked={props.selected.id === butterfly.id}
+                        // As in the other choices, the signal decides.
+                        autocomplete="off"
                         class="sr-only"
                         onChange={() => {
                           props.onSelect(butterfly.id);
@@ -317,10 +322,10 @@ function InvalidRoot(): JSX.Element {
   return (
     <>
       <p>
-        With ω = {omega} the proof stops at its hypothesis:{" "}
-        {failed_hypothesis.lhs} is {failed_hypothesis.computed} and has to be{" "}
-        {failed_hypothesis.required}. The network then gives the wrong answer,
-        which is also proved.
+        With ω = {omega} as the root for length 8, the proof stops at its
+        hypothesis: {failed_hypothesis.lhs} is {failed_hypothesis.computed} and
+        has to be {failed_hypothesis.required}. The network can then give a
+        wrong answer, as it does for this input, which is also proved.
       </p>
       <ComparisonTable
         caption={`The direct DFT and the network with the invalid root ${omega}`}
@@ -352,9 +357,9 @@ const pilotTheorem = theorems.headline.find(
 
 function Pilot(): JSX.Element {
   const [theme, setTheme] = createSignal(readWorkbench().theme);
+  const changeTheme = bindTheme(theme, setTheme);
   const [exampleIndex, setExampleIndex] = createSignal(0);
   const [butterflyId, setButterflyId] = createSignal(butterflies[0]?.id);
-  bindTheme(theme, setTheme);
 
   const example = createMemo(() => {
     const selected = examples[exampleIndex()];
@@ -376,7 +381,7 @@ function Pilot(): JSX.Element {
       title="Exact NTT"
       subtitle="// length 8, modulo 17, proved in Bend 2"
       theme={theme()}
-      onThemeChange={setTheme}
+      onThemeChange={changeTheme}
       footer={
         <p>
           Proved and compiled with{" "}
@@ -384,7 +389,7 @@ function Pilot(): JSX.Element {
             href={compiler.repository}
             target="_blank"
             rel="noopener noreferrer"
-            class="wb-link wb-focus-ring"
+            class="wb-accent-strong wb-focus-ring underline underline-offset-4"
           >
             Bend {compiler.version}
           </a>
@@ -406,6 +411,7 @@ function Pilot(): JSX.Element {
             </label>
             <select
               id="example"
+              autocomplete="off"
               aria-describedby="example-description"
               class="wb-control h-8 w-full border px-2 text-xs tracking-[0.12em]"
               onChange={(event) => {
@@ -464,7 +470,14 @@ function Pilot(): JSX.Element {
             <ProofStep node={induction} selected={butterfly()} />
           </ul>
           <p class="wb-text-muted mt-5 border-t border-(--wb-border-soft) pt-4">
-            {verification.check_only.meaning} {verification.verdict.meaning}
+            <For each={[verification.check_only, verification.verdict]}>
+              {(check) => (
+                <span class="mt-2 block first:mt-0">
+                  <code class="font-bold">{check.command}</code> {check.status}.{" "}
+                  {check.meaning}
+                </span>
+              )}
+            </For>
           </p>
         </Panel>
 
