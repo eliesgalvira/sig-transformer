@@ -16,7 +16,11 @@ import {
   getAreaOptions,
   getChartOptions,
 } from "./chart-presentation.js";
-import { getInputFormula, getOutputFormula } from "./formulas.js";
+import {
+  selectInputFormula,
+  selectOutputFormula,
+  type FormulaSelection,
+} from "./formulas.js";
 import { KatexFormula } from "./katex-formula.jsx";
 import { OUTPUT_LABELS, OutputPicker } from "./output-picker.jsx";
 import type { SignalWorkbench } from "./signal-workbench.js";
@@ -54,14 +58,14 @@ function describePoints(points: readonly NumericPoint[], unit: string): string {
 }
 
 function ChartLegend(props: {
-  readonly latex: string;
+  readonly formula: FormulaSelection;
   readonly point: NumericPoint | undefined;
 }): JSX.Element {
   return (
     <Show when={props.point}>
       {(point) => (
         <div class="wb-text pointer-events-none absolute top-0 left-0 z-10 max-w-[80vw] rounded p-2 font-mono font-light break-words md:max-w-xl">
-          <KatexFormula latex={props.latex} class="text-base md:text-lg" />
+          <KatexFormula formula={props.formula} class="text-base md:text-lg" />
           <div class="text-sm md:text-base" data-legend="value">
             {formatValue(point().y)}
           </div>
@@ -99,7 +103,7 @@ export function SignalWorkbenchCharts(
       >
         {(activePoint) => (
           <ChartLegend
-            latex={getInputFormula(props.workbench.committedSignal())}
+            formula={selectInputFormula(props.workbench.committedSignal())}
             point={activePoint()}
           />
         )}
@@ -120,7 +124,7 @@ export function SignalWorkbenchCharts(
       >
         {(activePoint) => (
           <ChartLegend
-            latex={getOutputFormula(
+            formula={selectOutputFormula(
               props.workbench.committedSignal(),
               props.workbench.outputType(),
             )}

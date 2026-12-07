@@ -44,7 +44,7 @@
     --wb-border-soft: rgba(94, 99, 124, 0.28);
     --wb-text: #f5f1fa;
     --wb-text-muted: #aea6bb;
-    --wb-text-soft: #7d748c;
+    --wb-text-soft: #9188a1;
     --wb-title: #f5f1fa;
     --wb-subtitle: #ba8efb;
     --wb-accent: #c084fc;
@@ -85,10 +85,10 @@
     --wb-border-soft: rgba(156, 129, 112, 0.24);
     --wb-text: #352c29;
     --wb-text-muted: #6d5f58;
-    --wb-text-soft: #9a877d;
+    --wb-text-soft: #6f5f57;
     --wb-title: #3d2a2a;
     --wb-subtitle: #8e5d76;
-    --wb-accent: #8e5d76;
+    --wb-accent: #7b4b64;
     --wb-accent-strong: #5b3348;
     --wb-accent-soft: rgba(142, 93, 118, 0.12);
     --wb-accent-ghost: rgba(142, 93, 118, 0.06);

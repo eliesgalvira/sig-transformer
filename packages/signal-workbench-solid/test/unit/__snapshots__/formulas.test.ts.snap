@@ -4,7 +4,7 @@ exports[`are the formulas that were checked against the first app 1`] = `
 {
   "cos, imaginary, phase -2": [
     "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
-    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\sin(\\varphi)",
+    "\\Im(\\mathcal{F}) = \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\sin(\\varphi)",
   ],
   "cos, imaginary, phase 0": [
     "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
@@ -12,7 +12,7 @@ exports[`are the formulas that were checked against the first app 1`] = `
   ],
   "cos, imaginary, phase 0.5": [
     "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
-    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\sin(\\varphi)",
+    "\\Im(\\mathcal{F}) = \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\sin(\\varphi)",
   ],
   "cos, modulus, phase -2": [
     "\\textbf{x}[n] = A \\cdot \\cos(2\\pi f_0nT + \\varphi )",
@@ -112,7 +112,7 @@ exports[`are the formulas that were checked against the first app 1`] = `
   ],
   "sin, imaginary, phase -2": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
-    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\sin(\\varphi)",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\cos(\\varphi)",
   ],
   "sin, imaginary, phase 0": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
@@ -120,7 +120,7 @@ exports[`are the formulas that were checked against the first app 1`] = `
   ],
   "sin, imaginary, phase 0.5": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
-    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\sin(\\varphi)",
+    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\cos(\\varphi)",
   ],
   "sin, modulus, phase -2": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
@@ -136,7 +136,7 @@ exports[`are the formulas that were checked against the first app 1`] = `
   ],
   "sin, real, phase -2": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
-    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\cos(\\varphi)",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\sin(\\varphi)",
   ],
   "sin, real, phase 0": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
@@ -144,7 +144,7 @@ exports[`are the formulas that were checked against the first app 1`] = `
   ],
   "sin, real, phase 0.5": [
     "\\textbf{x}[n] = A \\cdot \\sin(2\\pi f_0nT + \\varphi )",
-    "\\Im(\\mathcal{F}) = - \\frac{A}{2}[\\delta (f - f_0) - \\delta (f + f_0)]\\cos(\\varphi)",
+    "\\Re(\\mathcal{F}) = \\frac{A}{2}[\\delta (f + f_0) + \\delta (f - f_0)]\\sin(\\varphi)",
   ],
   "sinc, imaginary, phase -2": [
     "\\textbf{x}[n] = A \\cdot \\text{sinc}(f_0nT - \\varphi ) = A \\cdot \\frac{\\sin(f_0 \\pi nT - \\varphi )}{f_0 \\pi nT - \\varphi }",
