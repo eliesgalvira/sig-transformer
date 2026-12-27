@@ -98,7 +98,7 @@ describe("legends", () => {
       coordinate: "20.00",
     });
     expect(legend(outputChart("Modulus"))).toEqual({
-      latex: String.raw`|\mathcal{F}| = |A| \cdot \Pi \left(\frac{f}{f_0}\right)`,
+      latex: String.raw`|\mathcal{F}| = \frac{|A|}{f_0} \cdot \Pi\left(\frac{f}{f_0}\right)`,
       value: "0.000",
       coordinate: "3.98",
     });
