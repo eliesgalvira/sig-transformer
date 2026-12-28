@@ -1,7 +1,11 @@
 import type { NumericPoint } from "@sig-transformer/solid-lightweight-charts";
 import { nextPowerOfTwo } from "pragma-dsp/core";
 import { FFT } from "pragma-dsp/xform/fourier";
-import { countSamples, type CommittedSignal, type Waveform } from "./signal.js";
+import {
+  countSamples,
+  getWaveformParameters,
+  type CommittedSignal,
+} from "./signal.js";
 
 export const OUTPUT_TYPES = ["real", "imaginary", "modulus"] as const;
 
@@ -17,28 +21,45 @@ export interface SignalTransform {
   readonly spectrum: readonly SpectrumBin[];
 }
 
-type Sampler = (time: number, signal: CommittedSignal) => number;
+type Sampler = (time: number) => number;
 
 function isZero(value: number): boolean {
   return Math.abs(value) <= 1e-12;
 }
 
-const samplers: Record<Waveform, Sampler> = {
-  square: (time, { amplitude, frequency, phase, interval }) =>
-    Math.abs(time - phase) <= frequency / 2 + interval / 2 ? amplitude : 0,
-  triangle: (time, { amplitude, frequency, phase }) =>
-    amplitude * Math.max(0, 1 - Math.abs(time - phase) / frequency),
-  sinc: (time, { amplitude, frequency, phase }) => {
-    const angle = frequency * Math.PI * time - phase;
-    return isZero(angle) ? amplitude : (amplitude * Math.sin(angle)) / angle;
-  },
-  cos: (time, { amplitude, frequency, phase }) =>
-    amplitude * Math.cos(2 * Math.PI * frequency * time + phase),
-  sin: (time, { amplitude, frequency, phase }) =>
-    amplitude * Math.sin(2 * Math.PI * frequency * time + phase),
-  exp: (time, { amplitude }) => amplitude * Math.exp(time),
-  sign: (time) => (isZero(time) ? 0 : Math.sign(time)),
-};
+function createSampler(signal: CommittedSignal): Sampler {
+  const params = getWaveformParameters(signal);
+  switch (params.waveform) {
+    case "square": {
+      const halfSpan = params.duration / 2 + signal.interval / 2;
+      return (time) =>
+        Math.abs(time - params.shift) <= halfSpan ? params.amplitude : 0;
+    }
+    case "triangle":
+      return (time) =>
+        params.amplitude *
+        Math.max(0, 1 - Math.abs(time - params.shift) / params.halfWidth);
+    case "sinc":
+      return (time) => {
+        const angle = Math.PI * params.bandwidthHz * time - params.phaseRad;
+        return isZero(angle)
+          ? params.amplitude
+          : (params.amplitude * Math.sin(angle)) / angle;
+      };
+    case "cos":
+      return (time) =>
+        params.amplitude *
+        Math.cos(2 * Math.PI * params.frequencyHz * time + params.phaseRad);
+    case "sin":
+      return (time) =>
+        params.amplitude *
+        Math.sin(2 * Math.PI * params.frequencyHz * time + params.phaseRad);
+    case "exp":
+      return (time) => params.amplitude * Math.exp(time);
+    case "sign":
+      return (time) => (isZero(time) ? 0 : Math.sign(time));
+  }
+}
 
 /** Rounds away floating-point noise, which would otherwise plot as ripple. */
 function denoise(value: number): number {
@@ -49,10 +70,10 @@ function denoise(value: number): number {
 /** Samples a Committed Signal and approximates its continuous transform. */
 export function transformSignal(signal: CommittedSignal): SignalTransform {
   const { start, interval } = signal;
-  const sampler = samplers[signal.waveform];
+  const sample = createSampler(signal);
   const samples = Array.from({ length: countSamples(signal) }, (_, index) => {
     const x = start + index * interval;
-    return { x, y: sampler(x, signal) };
+    return { x, y: sample(x) };
   });
 
   const size = nextPowerOfTwo(samples.length);

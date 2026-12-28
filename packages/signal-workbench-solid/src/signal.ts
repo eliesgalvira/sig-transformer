@@ -175,6 +175,87 @@ export function countSamples(
   return Math.ceil((signal.end - signal.start) / signal.interval) + 1;
 }
 
+/** Waveform-specific parameter roles and units shared by sampling and formulas. */
+export type WaveformParameters =
+  | {
+      readonly waveform: "square";
+      readonly amplitude: number;
+      readonly duration: number;
+      readonly shift: number;
+    }
+  | {
+      readonly waveform: "triangle";
+      readonly amplitude: number;
+      readonly halfWidth: number;
+      readonly shift: number;
+    }
+  | {
+      readonly waveform: "sinc";
+      readonly amplitude: number;
+      readonly bandwidthHz: number;
+      readonly phaseRad: number;
+    }
+  | {
+      readonly waveform: "cos" | "sin";
+      readonly amplitude: number;
+      readonly frequencyHz: number;
+      readonly phaseRad: number;
+    }
+  | {
+      readonly waveform: "exp";
+      readonly amplitude: number;
+    }
+  | {
+      readonly waveform: "sign";
+      readonly symmetric: boolean;
+    };
+
+export function getWaveformParameters(
+  signal: CommittedSignal,
+): WaveformParameters {
+  switch (signal.waveform) {
+    case "square":
+      return {
+        waveform: "square",
+        amplitude: signal.amplitude,
+        duration: signal.frequency,
+        shift: signal.phase,
+      };
+    case "triangle":
+      return {
+        waveform: "triangle",
+        amplitude: signal.amplitude,
+        halfWidth: signal.frequency,
+        shift: signal.phase,
+      };
+    case "sinc":
+      return {
+        waveform: "sinc",
+        amplitude: signal.amplitude,
+        bandwidthHz: signal.frequency,
+        phaseRad: signal.phase,
+      };
+    case "cos":
+    case "sin":
+      return {
+        waveform: signal.waveform,
+        amplitude: signal.amplitude,
+        frequencyHz: signal.frequency,
+        phaseRad: signal.phase,
+      };
+    case "exp":
+      return {
+        waveform: "exp",
+        amplitude: signal.amplitude,
+      };
+    case "sign":
+      return {
+        waveform: "sign",
+        symmetric: signal.start + signal.end === 0,
+      };
+  }
+}
+
 /** Validates a Signal Draft, reporting the first problem found. */
 export function commitSignalDraft(draft: SignalDraft): CommitResult {
   const clamped = clampBandwidth(draft);

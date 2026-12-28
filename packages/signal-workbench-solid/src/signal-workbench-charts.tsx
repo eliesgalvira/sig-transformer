@@ -19,7 +19,7 @@ import {
 import {
   selectInputFormula,
   selectOutputFormula,
-  type FormulaSelection,
+  type FormulaTemplateKey,
 } from "./formulas.js";
 import { KatexFormula } from "./katex-formula.jsx";
 import { OUTPUT_LABELS, OutputPicker } from "./output-picker.jsx";
@@ -58,7 +58,7 @@ function describePoints(points: readonly NumericPoint[], unit: string): string {
 }
 
 function ChartLegend(props: {
-  readonly formula: FormulaSelection;
+  readonly formula: FormulaTemplateKey;
   readonly point: NumericPoint | undefined;
 }): JSX.Element {
   return (
